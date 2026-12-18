@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jdcr.image.*
 import java.util.concurrent.atomic.AtomicInteger
+import okio.source
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -67,6 +68,7 @@ private fun Studio() {
 
 @Composable
 private fun Gallery(bytes: ByteArray) {
+    val assets = LocalContext.current.assets
     val sample = remember(bytes) { JdcrImageRequest(ImageSource.Bytes(bytes), cacheKey = "fjord-v1") }
     var request by remember { mutableStateOf(sample) }
     var revision by remember { mutableIntStateOf(0) }
@@ -117,6 +119,16 @@ private fun Gallery(bytes: ByteArray) {
     }, enabled = address.trim().startsWith("https://"), shape = shape) { Text("加载链接") }
     HorizontalDivider()
     Text("验证恢复", fontWeight = FontWeight.SemiBold)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton({
+            open("资源流", JdcrImageRequest(ImageSource.Stream { assets.open("fjord.png").source() }))
+        }, shape = shape) { Text("流式读取") }
+        OutlinedButton({
+            open("原生位图", JdcrImageRequest(BitmapSource {
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            }, cacheKey = "bitmap-v1"))
+        }, shape = shape) { Text("直接显示位图") }
+    }
     Text("自定义数据源首次读取会失败。点图中的重新加载，第二次应恢复晨雾图。")
     OutlinedButton({
         val reads = AtomicInteger()

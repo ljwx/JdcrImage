@@ -76,6 +76,71 @@ class EngineTest {
         assertEquals(101, reads)
     }
 
+    @Test fun streamOwnershipOnDecodeCacheFailureAndCancellation() = runBlocking {
+        var opened = 0
+        var closed = 0
+        fun stream(bytes: ByteArray) = ImageSource.Stream {
+            opened++
+            object : okio.ForwardingSource(okio.Buffer().write(bytes)) {
+                override fun close() {
+                    closed++
+                    super.close()
+                }
+            }
+        }
+        val input = JdcrImageRequest(stream(samplePng()), cacheKey = "stream")
+        assertIs<SuccessResult>(execute(input))
+        assertEquals(1, closed)
+        assertEquals(DataSource.MEMORY_CACHE, assertIs<SuccessResult>(execute(input)).dataSource)
+        assertEquals(1, opened)
+        assertIs<ErrorResult>(execute(JdcrImageRequest(stream(byteArrayOf(0)))))
+        assertEquals(2, closed)
+        val source = ImageSource.Stream { error("offline") }
+        val failure = assertIs<ErrorResult>(execute(JdcrImageRequest(source)))
+        assertEquals(ImageFailure.Read, classify(failure.throwable, source))
+
+        val started = CompletableDeferred<Unit>()
+        val finished = CompletableDeferred<Unit>()
+        val job = launch {
+            execute(JdcrImageRequest(ImageSource.Stream {
+                started.complete(Unit)
+                try { awaitCancellation() } finally { finished.complete(Unit) }
+            }))
+        }
+        withTimeout(5000) { started.await(); job.cancelAndJoin(); finished.await() }
+        assertTrue(job.isCancelled)
+    }
+
+    @Test fun cancellationDuringDecodeClosesOpenedStream() = runBlocking {
+        val started = CompletableDeferred<Unit>()
+        val release = java.util.concurrent.CountDownLatch(1)
+        val closed = AtomicInteger()
+        val source = ImageSource.Stream {
+            object : okio.ForwardingSource(okio.Buffer().write(samplePng())) {
+                override fun read(sink: okio.Buffer, byteCount: Long): Long {
+                    started.complete(Unit)
+                    release.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                    return super.read(sink, byteCount)
+                }
+
+                override fun close() {
+                    closed.incrementAndGet()
+                    super.close()
+                }
+            }
+        }
+        val job = launch { execute(JdcrImageRequest(source)) }
+        try {
+            withTimeout(5000) { started.await() }
+            job.cancel()
+        } finally {
+            release.countDown()
+        }
+        withTimeout(5000) { job.join() }
+        assertTrue(job.isCancelled)
+        assertEquals(1, closed.get())
+    }
+
     @Test fun cancellationStopsRead() = runBlocking {
         val started = CompletableDeferred<Unit>()
         val closed = CompletableDeferred<Unit>()

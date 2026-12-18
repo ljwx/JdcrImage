@@ -1,6 +1,6 @@
 # JdcrImage
 
-Kotlin Multiplatform 图片库。用同一个 CMP 组件展示网络、设备、内存或自定义来源的图片，也能独立调用等比缩放、居中裁剪和 JPEG / PNG 编码。在列表根部使用 `ProvideJdcrImages` 共享缓存和连接。单帧处理最多并行两项，Android 缩略图按目标尺寸采样。
+Kotlin Multiplatform 图片库。用同一个 CMP 组件展示网络、设备、内存、流、Android 原生位图或自定义来源的图片，也能独立调用等比缩放、居中裁剪和 JPEG / PNG 编码。在列表根部使用 `ProvideJdcrImages` 共享缓存和连接。单帧处理最多并行两项，Android 缩略图按目标尺寸采样。
 
 | 按需依赖 | 适用场景 |
 | --- | --- |

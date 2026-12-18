@@ -19,6 +19,7 @@ import coil3.size.Size
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import okio.Buffer
+import okio.buffer
 
 internal class Engine(private val context: PlatformContext, memoryBytes: Long) {
     private val client = lazy { HttpClient { followRedirects = false } }
@@ -26,15 +27,22 @@ internal class Engine(private val context: PlatformContext, memoryBytes: Long) {
         .serviceLoaderEnabled(false)
         .components {
             add(KtorNetworkFetcherFactory(httpClient = { client.value }))
+            add(Fetcher.Factory<ImageSource.Platform> { source, _, _ ->
+                Fetcher { readSource { source.fetchImage() } }
+            })
+            add(Fetcher.Factory<ImageSource.Stream> { source, options, _ ->
+                Fetcher {
+                    val stream = readSource { source.open() }
+                    SourceFetchResult(
+                        source = coil3.decode.ImageSource(stream.buffer(), options.fileSystem),
+                        mimeType = null,
+                        dataSource = DataSource.MEMORY,
+                    )
+                }
+            })
             add(Fetcher.Factory<ImageSource.Custom> { source, options, _ ->
                 Fetcher {
-                    val data = try {
-                        source.read()
-                    } catch (cancel: CancellationException) {
-                        throw cancel
-                    } catch (_: Exception) {
-                        throw ReadFailed()
-                    }
+                    val data = readSource { source.read() }
                     SourceFetchResult(
                         source = coil3.decode.ImageSource(Buffer().write(data), options.fileSystem),
                         mimeType = null,
@@ -59,7 +67,7 @@ internal class Engine(private val context: PlatformContext, memoryBytes: Long) {
             }
             is ImageSource.Local -> source.location
             is ImageSource.Bytes -> ImageSource.Custom { source.read() }
-            is ImageSource.Custom -> source
+            is ImageSource.Custom, is ImageSource.Stream, is ImageSource.Platform -> source
         }
         val cache = input.effectiveCache()
         if (cache != ImageCache.Default) builder.diskCachePolicy(CachePolicy.DISABLED)
@@ -78,7 +86,17 @@ internal class Engine(private val context: PlatformContext, memoryBytes: Long) {
     }
 }
 
+internal expect suspend fun ImageSource.Platform.fetchImage(): coil3.fetch.ImageFetchResult?
+
 private class ReadFailed : Exception()
+
+private inline fun <T : Any> readSource(read: () -> T?): T = try {
+    read() ?: throw ReadFailed()
+} catch (cancel: CancellationException) {
+    throw cancel
+} catch (_: Exception) {
+    throw ReadFailed()
+}
 
 internal fun classify(error: Throwable, source: ImageSource): ImageFailure = when (error) {
     is CancellationException -> throw error

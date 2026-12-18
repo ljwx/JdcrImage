@@ -7,6 +7,11 @@ plugins {
 }
 
 kotlin {
+    applyDefaultHierarchyTemplate()
+    val nonAndroidMain by sourceSets.creating { dependsOn(sourceSets.commonMain.get()) }
+    sourceSets.jvmMain.get().dependsOn(nonAndroidMain)
+    sourceSets.iosMain.get().dependsOn(nonAndroidMain)
+    sourceSets.webMain.get().dependsOn(nonAndroidMain)
     sourceSets.commonMain.dependencies {
         api(project(":image-core"))
         api(libs.compose.foundation)
@@ -14,7 +19,6 @@ kotlin {
         implementation(libs.coil.compose)
         implementation(libs.coil.network)
         implementation(libs.ktor.core)
-        implementation(libs.okio)
     }
     sourceSets.androidMain.dependencies { implementation(libs.ktor.okhttp) }
     sourceSets.jvmMain.dependencies { implementation(libs.ktor.okhttp) }

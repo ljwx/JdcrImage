@@ -22,5 +22,11 @@ sealed class ImageSource {
     /** 每次未命中都重新读取，宿主负责关闭自己打开的流。 */
     class Custom(val read: suspend () -> ByteArray) : ImageSource()
 
+    /** 每次返回新流，返回后由加载器关闭。打开失败时由提供方清理。 */
+    class Stream(val open: suspend () -> okio.Source) : ImageSource()
+
+    /** 平台专有来源只在对应平台创建。 */
+    abstract class Platform internal constructor() : ImageSource()
+
     final override fun toString(): String = "ImageSource"
 }
