@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>JdcrImage 图片库 · 开发百科</title>
+<style>
+:root{--paper:#fff;--wash:#f6f8f9;--ink:#202d38;--muted:#546575;--line:#e2e8ec;--accent:#006b60;--tint:#e2f3ee;--rail:260px;--bar:60px}
+@media(prefers-color-scheme:dark){:root{--paper:#161c21;--wash:#20292f;--ink:#e4ebef;--muted:#adbdc7;--line:#324048;--accent:#77dcca;--tint:#193b38}}
+*{box-sizing:border-box;scroll-margin-top:82px}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line)}
+header>div,.layout{max-width:1270px;margin:auto;display:flex}
+header>div{align-items:center;height:var(--bar);gap:13px;padding:0 28px}
+header a{font-size:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px;color:var(--ink)}
+.brand svg{color:var(--accent)}
+header span{font-size:14px;color:var(--muted);border-left:1px solid var(--line);padding-left:13px;line-height:1}
+header a:last-child{margin-left:auto}
+button,input{font:inherit;color:inherit}
+button{border:0;background:transparent;cursor:pointer;padding:0}
+button:hover,a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+a{color:var(--accent);text-decoration:none}
+article a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 38%,transparent)}
+aside{height:calc(100dvh - var(--bar));position:sticky;top:var(--bar);flex:0 0 var(--rail);padding:22px 14px 20px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--paper)}
+label{display:flex;align-items:center;gap:7px;background:var(--wash);padding:7px 10px;border-radius:9px;color:var(--muted);margin:0 6px 14px;font-size:14px}
+label:focus-within{outline:2px solid var(--accent)}
+input{background:none;border:0;outline:0;min-width:0;flex:1}
+input::placeholder{color:var(--muted)}
+nav,#results{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:5px}
+nav a,#results a{display:block;border-radius:7px;padding:5px 12px;font-size:14px;color:var(--muted);line-height:1.55}
+nav a:hover,#results a:hover{background:var(--wash);text-decoration:none}
+nav a.H1{font-weight:600;color:var(--ink);margin:5px 0}
+nav a.H2{font-variant-numeric:tabular-nums;padding-left:21px}
+nav a.active{background:var(--tint);color:var(--accent)}
+#results{font-size:13px;overflow-wrap:anywhere}
+#results a{margin-top:8px;padding:10px 7px;border-bottom:1px solid var(--line)}
+#results strong{display:block;color:var(--accent);font-size:13px}
+#menu,#shade{display:none}
+main{flex:1;min-width:0;max-width:950px;padding:36px clamp(32px,5vw,72px) 20vh;overflow-wrap:anywhere}
+.intro{border-bottom:1px solid var(--line);padding-bottom:24px}
+.intro p{font-size:18px;font-weight:500;line-height:1.7;margin:0 0 17px}
+.shortcuts{display:flex;gap:10px;flex-wrap:wrap}
+.shortcuts a{font-weight:500;font-size:14px;background:var(--wash);border-radius:8px;padding:6px 14px}
+.shortcuts a:first-child{background:var(--accent);color:var(--paper)}
+h1,h2,h3,h4{line-height:1.45;letter-spacing:-.015em}
+h1{font-size:29px;margin:30px 0 14px}
+article+article{margin-top:66px;padding-top:10px;border-top:2px solid var(--accent)}
+h2{font-size:22px;margin:42px 0 15px}
+h3{font-size:19px;margin-top:32px}
+h4{font-size:17px;margin-top:26px}
+p,ol,ul{margin:12px 0}li{margin:5px 0}ul,ol{padding-left:1.5em}
+article>h1+p:has(>a:first-child){font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:25px 0}
+blockquote{margin:18px 0;border-inline-start:3px solid var(--accent);padding:5px 18px;background:var(--wash)}
+.table{overflow:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.65}
+td,th{text-align:start;padding:10px 14px;vertical-align:top;min-width:105px}
+th{background:var(--wash);white-space:nowrap}td{border-top:1px solid var(--line)}
+code,pre{font: .9em/1.7 "SFMono-Regular",Consolas,monospace}
+:not(pre)>code{background:var(--wash);padding:2px 4px;border-radius:4px}
+.sample{background:#172632;color:#e5eff6;border-radius:11px;margin:18px 0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;color:#bbcfda;padding:8px 18px;font-size:13px;border-bottom:1px solid #32424e}
+.toolbar button:hover{color:white}
+pre{overflow:auto;padding:16px 18px;margin:0;tab-size:4}pre code{font-size:14px}
+.hljs-keyword,.hljs-literal{color:#f4bb9a}.hljs-title,.hljs-type,.hljs-built_in{color:#99ccff}.hljs-comment{color:#a1b2bf}.hljs-string,.hljs-number{color:#97e2c3}
+figure{margin:18px 0}
+.zoom{display:block;width:100%;padding:16px 10px 4px;background:white;border-radius:12px;border:1px solid var(--line);color:#006b60;font-size:13px}
+.zoom svg{display:block;margin:auto;max-width:100%!important;width:100%;height:auto;max-height:540px}
+dialog{width:min(96vw,1550px);background:white;color:#184239;padding:0;border:0;border-radius:12px}
+dialog::backdrop,#shade{background:#10243080}
+dialog form{text-align:right;padding:8px 18px;border-bottom:1px solid #eee}
+dialog>div{overflow:auto;max-height:78dvh;padding:22px}
+dialog svg{max-width:none!important;display:block;margin:auto}
+body:has(dialog[open]){overflow:hidden}
+.hit{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+@media(max-width:840px){
+:root{--bar:54px}
+#menu{display:block;color:var(--accent);font-size:14px;min-height:44px}
+header>div{padding:0 16px;gap:12px}header span,.brand svg{display:none}
+aside{display:none;position:fixed;inset:var(--bar) auto 0 0;width:min(88vw,325px);z-index:2}
+.open aside{display:flex}.open #shade{position:fixed;inset:var(--bar) 0 0;display:block;z-index:1}
+main{padding:24px 18px 20vh;margin:auto}h1{font-size:25px}h2{font-size:21px}.intro p{font-size:17px}
+.shortcuts{gap:6px}.shortcuts a{font-size:13px;padding:7px 10px}
+nav a{padding:9px 12px}input{font-size:16px}
+}
+@media print{header,aside,button.copy,.shortcuts{display:none}.layout,main{display:block;max-width:none;padding:0}pre{white-space:pre-wrap}.table{overflow:visible}}
+
+[hidden]{display:none!important}
+#reader h1{margin:10px 0}#filters input,#filters select,#filters button,#more{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);font:inherit;font-size:14px}
+#filters input{width:100%;padding:10px 12px;font-size:16px;margin:13px 0 8px}
+#filters input:focus{outline:2px solid var(--accent)}
+.filters,.refs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+#extra small,#summary,#total{color:var(--muted);font-size:13px}
+#extra summary{cursor:pointer;font-weight:600;margin:18px 0;color:var(--accent)}
+.refs a{font-size:14px;background:var(--wash);border-radius:6px;padding:4px 10px}
+.result{display:block;padding:13px 2px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.result:hover{background:var(--wash);text-decoration:none}
+.result small{display:block}.result code{display:block;background:none;padding:0;color:var(--ink);font-size:13px}
+.source{background:var(--wash);padding:10px 0;font-size:13px;border-radius:9px}
+.srcLine{display:block;min-height:1.7em;width:max-content;min-width:100%}
+.srcLine a{display:inline-block;text-align:right;width:4.3em;margin-right:1em;color:var(--muted);user-select:none;position:sticky;left:0;background:var(--wash);padding-right:6px}
+.srcLine.selected{background:var(--tint);box-shadow:inset 3px 0 var(--accent)}
+.kdoc{white-space:pre-wrap}
+#more{margin-top:20px}
+#reader .sample pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#results small{display:block;color:var(--muted)}
+#results a{font-size:13px}
+#sidebar nav a.tools{color:var(--accent);font-weight:600}
+#sidebar hr{margin:10px}
+</style>
+</head>
+<body id="top">
+<header><div>
+<button id="menu" aria-expanded="false" aria-controls="sidebar">目录</button>
+<a class="brand" href="#top"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19Z M12 6v15"/></svg>JdcrImage 图片库</a><span>开发百科</span>
+<a href="文档导航.md">文档原稿 ↗</a>
+</div></header>
+<div class="layout">
+<div id="shade"></div>
+<aside id="sidebar">
+<label><svg width="16" height="16" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="7" cy="7" r="5.5"/><path d="m11 11 5 5"/></svg>
+<input type="search" id="q" aria-label="搜索接口、正文和源码" placeholder="搜索接口、正文和源码" autocomplete="off"></label>
+<nav aria-label="章节"><a class="tools" href="#apis">接口索引</a><a class="tools" href="#sources">源码与测试</a><a class="tools" href="#d0h12">崩溃风险与排查</a><a class="tools" href="#d0h13">实现问答</a><hr><a href="#d0" class="H1">架构设计与演进</a>
+<a href="#d0h1" class="H2">01 设计背景</a>
+<a href="#d0h2" class="H2">02 核心需求</a>
+<a href="#d0h3" class="H2">03 架构演进</a>
+<a href="#d0h4" class="H2">04 设计取舍</a>
+<a href="#d0h5" class="H2">05 整体架构图</a>
+<a href="#d0h6" class="H2">06 核心类职责</a>
+<a href="#d0h7" class="H2">07 核心流程</a>
+<a href="#d0h10" class="H2">08 状态与生命周期</a>
+<a href="#d0h11" class="H2">09 异常处理</a>
+<a href="#d0h14" class="H2">10 跨平台设计</a>
+<a href="#d0h15" class="H2">11 扩展与维护</a>
+<a href="#d0h16" class="H2">12 源码阅读指南</a>
+<a href="#d0h17" class="H2">性能边界与取舍</a>
+<a href="#d1" class="H1">使用指南</a>
+<a href="#d2" class="H1">自测与评分</a>
+<a href="#d3" class="H1">升级与行为变更</a>
+<a href="#d4" class="H1">文档导航</a>
+</nav>
+<div id="results" hidden></div>
+</aside>
+<main>
+<section id="extra" hidden>
+<div class="refs"><a href="#top">回到首页</a><a href="#apis">接口索引</a><a href="#sources">源码与测试</a><a href="#d0h13">实现问答</a></div>
+<form id="filters" hidden onsubmit="return false">
+<h1 id="browseTitle"></h1>
+<div id="summary"></div>
+<details><summary>收录范围与查阅方法</summary>
+<p>默认显示本库生产源集显式公开的声明。可切换到内部、私有或受保护的声明，点击名称查看签名、注释、原始实现和相关说明。类型的主构造参数、重载、各平台实现分别可查。用左侧搜索查异常消息或文件内容。</p>
+<p>索引按源码可见性生成。继承项请查声明它的父类型。编译器合成成员、依赖库、示例应用和生成代码不单独列出。省略返回类型的声明保留原写法。测试和正文通过名称关联，同名引用不代表覆盖或真实调用关系。</p></details>
+<input id="term" type="search" aria-label="筛选列表">
+<div class="filters">
+<select id="visibility" aria-label="可见性"><option>公开</option><option>内部</option><option>私有</option><option>受保护</option><option value="">全部可见性</option></select>
+<select id="module" aria-label="模块"><option value="">全部模块</option></select>
+<select id="platform" aria-label="源集"><option value="">全部平台</option></select>
+<select id="kind" aria-label="类型"><option value="">全部类型</option></select>
+<button type="reset">清除筛选</button></div>
+<div id="total" aria-live="polite"></div><div id="cards"></div><button type="button" id="more">显示更多</button>
+</form><div id="reader"></div>
+</section>
+<div id="manual">
+<section class="intro"><p>从一张媒体封面的加载、重试和导出，了解图片来源、缓存身份、组件生命周期和平台编解码。</p>
+<div class="shortcuts"><a href="#apis">查接口</a><a href="#d1">快速接入</a><a href="#d0h3">设计演进</a><a href="#d0h8">代码走读</a><a href="#d1h3">注意事项</a><a href="#d0h12">崩溃风险</a><a href="#d0h5">架构图</a></div>
+</section>
+<article><h1 id="d0">架构设计与演进</h1>
+<h2 id="d0h1">01 设计背景</h2>
+<p>一个封面在列表中只占 96 dp，在 NAS 详情里要看清原图，导出头像时还要裁成 480 px 的正方形。三种用法共享同一个来源，但加载、显示和导出对像素的要求不同。把它们放在一个万能工具类里，改导出质量也会影响页面依赖。项目用三个单独可发布的模块隔开这些变化。</p>
+<h2 id="d0h2">02 核心需求</h2>
+<p>列表项只提交图片来源和显示区域。仓库掌握鉴权、文件访问及会话切换。加载状态能在页面显示，失败可以重试。生成头像只接收字节，返回新的字节和尺寸，调用方决定写入何处。<a href="#d1">使用指南</a> 有完整导入、接入命令和调用示例。</p>
+<h2 id="d0h3">03 架构演进</h2>
+<p>这是首版的设计路径，按需求出现的顺序解释各项选择。</p>
+<ol>
+<li>对单张公开图片，Coil AsyncImage 已足够。遇到带签名的图片，必须统一约束缓存读写，因此由 <a href="#file-4">JdcrImageRequest</a> 在进入引擎前决定策略。</li>
+<li>NAS、数据库和加密文件的读取方式各异。让仓库提供重新读取字节的挂起函数，图库无需持有 SSH 会话或文件句柄。每次重试都能重新打开来源。</li>
+<li>列表每项独立创建加载器会分散内存与网络连接。Provider 给子树共享一个实例，单独使用组件仍可独立加载。重试次数留在各个图片节点。</li>
+<li>导出时要改变真实尺寸。将几何计算放在独立处理模块，Android Canvas 和 Skia 只执行同一份 Plan。没有 UI 的任务也能调用。</li>
+</ol>
+<h2 id="d0h4">04 设计取舍</h2>
+<p><a href="https://coil-kt.github.io/coil/compose/" target="_blank" rel="noopener">Coil 3</a> 支持约束驱动的 AsyncImage 和内存命中语义。单独引擎便于控制网络和缓存，代价是宿主原有单例的拦截器不会自动生效。使用 coil-compose-core，显式装配 Ktor 3 与自定义 Fetcher，关闭服务自动发现。Ktor 可按平台使用 OkHttp、Darwin、JS 引擎。默认不让 Ktor 自动追随重定向，浏览器仍取决于自身策略。需要登录或复杂跳转时由可信仓库通过 Custom 提供内容。</p>
+<p>ByteArray 边界使资源所有权容易验证，代价是完整内容需进入内存。超大原图、流式下载和文件管理应在宿主完成。处理层直接使用平台编码器，使 JVM 与 Apple 平台共享代码，升级 Skiko 时要特别核对二进制兼容。</p>
+<h2 id="d0h5">05 整体架构图</h2>
+<p>箭头表示依赖或调用。平台实现使用源集选择，无需单独发布一个平台包装模块。</p>
+<figure><button class="zoom" aria-label="放大图表 1"><svg id="chart1" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 968.80078125px;" viewBox="0 0 968.80078125 370" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#chart1{font-family:sans-serif;font-size:15px;fill:#1d3d37;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chart1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chart1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chart1 .error-icon{fill:#f6f7f9;}#chart1 .error-text{fill:#090806;stroke:#090806;}#chart1 .edge-thickness-normal{stroke-width:1px;}#chart1 .edge-thickness-thick{stroke-width:3.5px;}#chart1 .edge-pattern-solid{stroke-dasharray:0;}#chart1 .edge-thickness-invisible{stroke-width:0;fill:none;}#chart1 .edge-pattern-dashed{stroke-dasharray:3;}#chart1 .edge-pattern-dotted{stroke-dasharray:2;}#chart1 .marker{fill:#5b7973;stroke:#5b7973;}#chart1 .marker.cross{stroke:#5b7973;}#chart1 svg{font-family:sans-serif;font-size:15px;}#chart1 p{margin:0;}#chart1 .label{font-family:sans-serif;color:#1d3d37;}#chart1 .cluster-label text{fill:#090806;}#chart1 .cluster-label span{color:#090806;}#chart1 .cluster-label span p{background-color:transparent;}#chart1 .label text,#chart1 span{fill:#1d3d37;color:#1d3d37;}#chart1 .node rect,#chart1 .node circle,#chart1 .node ellipse,#chart1 .node polygon,#chart1 .node path{fill:#e8f5f0;stroke:#699e93;stroke-width:1px;}#chart1 .rough-node .label text,#chart1 .node .label text,#chart1 .image-shape .label,#chart1 .icon-shape .label{text-anchor:middle;}#chart1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chart1 .rough-node .label,#chart1 .node .label,#chart1 .image-shape .label,#chart1 .icon-shape .label{text-align:center;}#chart1 .node.clickable{cursor:pointer;}#chart1 .root .anchor path{fill:#5b7973!important;stroke-width:0;stroke:#5b7973;}#chart1 .arrowheadPath{fill:#0b0b0b;}#chart1 .edgePaths .path{stroke:#5b7973;stroke-width:1px;}#chart1 .flowchart-link{stroke:#5b7973;fill:none;}#chart1 .edgeLabel{background-color:#eef4fa;text-align:center;}#chart1 .edgeLabel p{background-color:#eef4fa;}#chart1 .edgeLabel rect{opacity:0.5;background-color:#eef4fa;fill:#eef4fa;}#chart1 .labelBkg{background-color:rgba(238, 244, 250, 0.5);}#chart1 .cluster rect{fill:#f6f7f9;stroke:hsl(220, 0%, 87.0588235294%);stroke-width:1px;}#chart1 .cluster text{fill:#090806;}#chart1 .cluster span{color:#090806;}#chart1 .node .collapsed-indicator{fill:hsl(220, 0%, 87.0588235294%);stroke:none;opacity:0.6;}#chart1 .node .collapsed-separator{stroke:hsl(220, 0%, 87.0588235294%);stroke-width:0.75px;}#chart1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:sans-serif;font-size:12px;background:#f6f7f9;border:1px solid hsl(220, 0%, 87.0588235294%);border-radius:2px;pointer-events:none;z-index:100;}#chart1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#1d3d37;}#chart1 rect.text{fill:none;stroke-width:0;}#chart1 .icon-shape,#chart1 .image-shape{background-color:#eef4fa;text-align:center;}#chart1 .icon-shape p,#chart1 .image-shape p{background-color:#eef4fa;padding:2px;}#chart1 .icon-shape .label rect,#chart1 .image-shape .label rect{opacity:0.5;background-color:#eef4fa;fill:#eef4fa;}#chart1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chart1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chart1 .node .neo-node{stroke:#699e93;}#chart1 [data-look="neo"].node rect,#chart1 [data-look="neo"].cluster rect,#chart1 [data-look="neo"].node polygon{stroke:url(#chart1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart1 [data-look="neo"].swimlane.cluster rect{filter:none;}#chart1 [data-look="neo"].node path{stroke:url(#chart1-gradient);stroke-width:1px;}#chart1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart1 [data-look="neo"].node .neo-line path{stroke:#699e93;filter:none;}#chart1 [data-look="neo"].node circle{stroke:url(#chart1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart1 [data-look="neo"].node circle .state-start{fill:#000000;}#chart1 [data-look="neo"].icon-shape .icon{fill:url(#chart1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chart1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart1 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="chart1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="chart1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="chart1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="chart1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="chart1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="chart1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="chart1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="chart1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="chart1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="chart1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="chart1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="chart1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M355.91,46.636L327.467,52.864C299.023,59.091,242.137,71.545,213.693,81.273C185.25,91,185.25,98,185.25,101.5L185.25,105" id="chart1-L_Host_UI_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Host_UI_0" data-points="W3sieCI6MzU1LjkxMDE1NjI1LCJ5Ijo0Ni42MzYyMDg5MTEyNDMyfSx7IngiOjE4NS4yNSwieSI6ODR9LHsieCI6MTg1LjI1LCJ5IjoxMDl9XQ==" data-look="classic" marker-end="url(#chart1_flowchart-v2-pointEnd)"></path><path d="M131.631,160L122.869,164.167C114.108,168.333,96.585,176.667,87.824,184.333C79.063,192,79.063,199,79.063,202.5L79.063,206" id="chart1-L_UI_Model_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_UI_Model_0" data-points="W3sieCI6MTMxLjYzMDU2OTMwNjkzMDY4LCJ5IjoxNjB9LHsieCI6NzkuMDYyNSwieSI6MTg1fSx7IngiOjc5LjA2MjUsInkiOjIxMH1d" data-look="classic" marker-end="url(#chart1_flowchart-v2-pointEnd)"></path><path d="M238.869,160L247.631,164.167C256.392,168.333,273.915,176.667,282.676,184.333C291.438,192,291.438,199,291.438,202.5L291.438,206" id="chart1-L_UI_Loader_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_UI_Loader_0" data-points="W3sieCI6MjM4Ljg2OTQzMDY5MzA2OTMyLCJ5IjoxNjB9LHsieCI6MjkxLjQzNzUsInkiOjE4NX0seyJ4IjoyOTEuNDM3NSwieSI6MjEwfV0=" data-look="classic" marker-end="url(#chart1_flowchart-v2-pointEnd)"></path><path d="M234.636,261L225.355,265.167C216.074,269.333,197.512,277.667,188.23,285.333C178.949,293,178.949,300,178.949,303.5L178.949,307" id="chart1-L_Loader_Net_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Loader_Net_0" data-points="W3sieCI6MjM0LjYzNjQ4NjY5NTU0NDU2LCJ5IjoyNjF9LHsieCI6MTc4Ljk0OTIxODc1LCJ5IjoyODZ9LHsieCI6MTc4Ljk0OTIxODc1LCJ5IjozMTF9XQ==" data-look="classic" marker-end="url(#chart1_flowchart-v2-pointEnd)"></path><path d="M348.239,261L357.52,265.167C366.801,269.333,385.363,277.667,394.645,285.333C403.926,293,403.926,300,403.926,303.5L403.926,307" id="chart1-L_Loader_Source_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Loader_Source_0" data-points="W3sieCI6MzQ4LjIzODUxMzMwNDQ1NTQ3LCJ5IjoyNjF9LHsieCI6NDAzLjkyNTc4MTI1LCJ5IjoyODZ9LHsieCI6NDAzLjkyNTc4MTI1LCJ5IjozMTF9XQ==" data-look="classic" marker-end="url(#chart1_flowchart-v2-pointEnd)"></path><path d="M475.91,42.559L521.659,49.465C567.408,56.372,658.905,70.186,704.654,80.593C750.402,91,750.402,98,750.402,101.5L750.402,105" id="chart1-L_Host_Edit_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Host_Edit_0" data-points="W3sieCI6NDc1LjkxMDE1NjI1LCJ5Ijo0Mi41NTg1MDc1MzI0MDY4NjR9LHsieCI6NzUwLjQwMjM0Mzc1LCJ5Ijo4NH0seyJ4Ijo3NTAuNDAyMzQzNzUsInkiOjEwOX1d" data-look="classic" marker-end="url(#chart1_flowchart-v2-pointEnd)"></path><path d="M750.402,160L750.402,164.167C750.402,168.333,750.402,176.667,750.402,184.333C750.402,192,750.402,199,750.402,202.5L750.402,206" id="chart1-L_Edit_Plan_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Edit_Plan_0" data-points="W3sieCI6NzUwLjQwMjM0Mzc1LCJ5IjoxNjB9LHsieCI6NzUwLjQwMjM0Mzc1LCJ5IjoxODV9LHsieCI6NzUwLjQwMjM0Mzc1LCJ5IjoyMTB9XQ==" data-look="classic" marker-end="url(#chart1_flowchart-v2-pointEnd)"></path><path d="M692.412,261L682.936,265.167C673.461,269.333,654.51,277.667,645.034,285.333C635.559,293,635.559,300,635.559,303.5L635.559,307" id="chart1-L_Plan_Android_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Plan_Android_0" data-points="W3sieCI6NjkyLjQxMTkzNTMzNDE1ODQsInkiOjI2MX0seyJ4Ijo2MzUuNTU4NTkzNzUsInkiOjI4Nn0seyJ4Ijo2MzUuNTU4NTkzNzUsInkiOjMxMX1d" data-look="classic" marker-end="url(#chart1_flowchart-v2-pointEnd)"></path><path d="M808.393,261L817.868,265.167C827.344,269.333,846.295,277.667,855.771,285.333C865.246,293,865.246,300,865.246,303.5L865.246,307" id="chart1-L_Plan_Skia_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Plan_Skia_0" data-points="W3sieCI6ODA4LjM5Mjc1MjE2NTg0MTYsInkiOjI2MX0seyJ4Ijo4NjUuMjQ2MDkzNzUsInkiOjI4Nn0seyJ4Ijo4NjUuMjQ2MDkzNzUsInkiOjMxMX1d" data-look="classic" marker-end="url(#chart1_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_Host_UI_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel"><g class="label" data-id="L_UI_Model_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel"><g class="label" data-id="L_UI_Loader_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel"><g class="label" data-id="L_Loader_Net_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel"><g class="label" data-id="L_Loader_Source_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel"><g class="label" data-id="L_Host_Edit_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel"><g class="label" data-id="L_Edit_Plan_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel"><g class="label" data-id="L_Plan_Android_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel"><g class="label" data-id="L_Plan_Skia_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g></g><g class="nodes"><g class="node default" id="chart1-flowchart-Host-0" data-look="classic" transform="translate(415.91015625, 33.5)"><rect class="basic label-container" style="" x="-60" y="-25.5" width="120" height="51"></rect><g class="label" style="" transform="translate(0, -10.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">业务页面</tspan></tspan></text></g></g></g><g class="node default" id="chart1-flowchart-UI-1" data-look="classic" transform="translate(185.25, 134.5)"><rect class="basic label-container" style="" x="-87.3125" y="-25.5" width="174.625" height="51"></rect><g class="label" style="" transform="translate(0, -10.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">image-compose</tspan></tspan></text></g></g></g><g class="node default" id="chart1-flowchart-Model-3" data-look="classic" transform="translate(79.0625, 235.5)"><rect class="basic label-container" style="" x="-71.0625" y="-25.5" width="142.125" height="51"></rect><g class="label" style="" transform="translate(0, -10.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">image-core</tspan></tspan></text></g></g></g><g class="node default" id="chart1-flowchart-Loader-5" data-look="classic" transform="translate(291.4375, 235.5)"><rect class="basic label-container" style="" x="-91.3125" y="-25.5" width="182.625" height="51"></rect><g class="label" style="" transform="translate(0, -10.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Coil</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ImageLoader</tspan></tspan></text></g></g></g><g class="node default" id="chart1-flowchart-Net-7" data-look="classic" transform="translate(178.94921875, 336.5)"><rect class="basic label-container" style="" x="-77.4765625" y="-25.5" width="154.953125" height="51"></rect><g class="label" style="" transform="translate(0, -10.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Ktor</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 图片请求</tspan></tspan></text></g></g></g><g class="node default" id="chart1-flowchart-Source-9" data-look="classic" transform="translate(403.92578125, 336.5)"><rect class="basic label-container" style="" x="-97.5" y="-25.5" width="195" height="51"></rect><g class="label" style="" transform="translate(0, -10.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">宿主提供的挂起读取</tspan></tspan></text></g></g></g><g class="node default" id="chart1-flowchart-Edit-11" data-look="classic" transform="translate(750.40234375, 134.5)"><rect class="basic label-container" style="" x="-93.5703125" y="-25.5" width="187.140625" height="51"></rect><g class="label" style="" transform="translate(0, -10.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">image-processing</tspan></tspan></text></g></g></g><g class="node default" id="chart1-flowchart-Plan-13" data-look="classic" transform="translate(750.40234375, 235.5)"><rect class="basic label-container" style="" x="-75" y="-25.5" width="150" height="51"></rect><g class="label" style="" transform="translate(0, -10.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">共享裁剪计划</tspan></tspan></text></g></g></g><g class="node default" id="chart1-flowchart-Android-15" data-look="classic" transform="translate(635.55859375, 336.5)"><rect class="basic label-container" style="" x="-84.1328125" y="-25.5" width="168.265625" height="51"></rect><g class="label" style="" transform="translate(0, -10.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Android</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Bitmap</tspan></tspan></text></g></g></g><g class="node default" id="chart1-flowchart-Skia-17" data-look="classic" transform="translate(865.24609375, 336.5)"><rect class="basic label-container" style="" x="-95.5546875" y="-25.5" width="191.109375" height="51"></rect><g class="label" style="" transform="translate(0, -10.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Skia</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> JVM</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> iOS</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Web</tspan></tspan></text></g></g></g></g></g></g><defs><filter id="chart1-drop-shadow" height="130%" width="130%"><fedropshadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></fedropshadow></filter></defs><defs><filter id="chart1-drop-shadow-small" height="150%" width="150%"><fedropshadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></fedropshadow></filter></defs><linearGradient id="chart1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#699e93" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(210, 14.5454545455%, 85.6862745098%)" stop-opacity="1"></stop></linearGradient></svg><span>放大图表 ↗</span></button></figure>
+<h2 id="d0h6">06 核心类职责</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>修改需求</th>
+<th>修改位置</th>
+<th>保持稳定的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>添加来源或调整数据副本</td>
+<td><a href="#file-5">ImageSource</a></td>
+<td>业务账号不进入 SDK</td>
+</tr>
+<tr>
+<td>调整缓存与输入规则</td>
+<td>JdcrImageRequest</td>
+<td>视图不重复做安全判断</td>
+</tr>
+<tr>
+<td>变更网络、错误映射</td>
+<td><a href="#file-0">Engine</a></td>
+<td>对外没有 Coil、Ktor 类型</td>
+</tr>
+<tr>
+<td>定制占位和重试</td>
+<td><a href="#file-1">JdcrImage</a></td>
+<td>页面事件独立于引擎配置</td>
+</tr>
+<tr>
+<td>改变缩放规则</td>
+<td><a href="#file-8">ImageProcessing</a></td>
+<td>平台接收统一的源区域与输出尺寸</td>
+</tr>
+</tbody></table></div>
+<h2 id="d0h7">07 核心流程</h2>
+<h3 id="d0h8">代码走读 · 从首次读取到内存命中</h3>
+<p>以 <code>ImageSource.Custom</code> 和 <code>cacheKey = "cover-42-v3"</code> 为例。宿主在页面根部提供默认 32 MiB 的内存预算，具体网络客户端在第一次网络请求时才初始化。组件通过 <code>key(engine, request, attempt)</code> 标记这一轮加载。URL 按地址和头比较，Local 按位置比较，Bytes 和 Custom 按实例区分。</p>
+<p><code>effectiveCache()</code> 返回 Memory。Engine 禁用磁盘读写并将内存键设为 <code>jdcr:cover-42-v3</code>。没有命中时 Coil 调用 Fetcher，挂起读取后把字节放进 Okio Buffer，将数据源交给解码器。第一次读取抛出普通异常就返回 Read，原始异常文本不会透传到 UI。用户点击按钮，组件先把失败状态改成 Loading，再增加 attempt 并通知 onRetry。第二次成功后，若图片仍可复用，第三次同键加载会走 MEMORY_CACHE，宿主读取次数仍是两次。可对照 <a href="#file-2">EngineTest</a>。</p>
+<figure><button class="zoom" aria-label="放大图表 2"><svg id="chart2" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width: 664px;" viewBox="-50 -10 664 711" role="graphics-document document" aria-roledescription="sequence"><g><rect x="414" y="625" fill="#eaeaea" stroke="#666" width="150" height="65" name="S" rx="3" ry="3" class="actor actor-bottom"></rect><text x="489" y="657.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="489" dy="0">自定义来源</tspan></text></g><g><rect x="214" y="625" fill="#eaeaea" stroke="#666" width="150" height="65" name="E" rx="3" ry="3" class="actor actor-bottom"></rect><text x="289" y="657.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="289" dy="0">加载引擎</tspan></text></g><g><rect x="0" y="625" fill="#eaeaea" stroke="#666" width="150" height="65" name="U" rx="3" ry="3" class="actor actor-bottom"></rect><text x="75" y="657.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="75" dy="0">图片节点</tspan></text></g><g><line id="actor2" x1="489" y1="65" x2="489" y2="625" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="S" data-et="life-line" data-id="S"></line><g id="root-2" data-et="participant" data-type="participant" data-id="S"><rect x="414" y="0" fill="#eaeaea" stroke="#666" width="150" height="65" name="S" rx="3" ry="3" class="actor actor-top"></rect><text x="489" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="489" dy="0">自定义来源</tspan></text></g></g><g><line id="actor1" x1="289" y1="65" x2="289" y2="625" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="E" data-et="life-line" data-id="E"></line><g id="root-1" data-et="participant" data-type="participant" data-id="E"><rect x="214" y="0" fill="#eaeaea" stroke="#666" width="150" height="65" name="E" rx="3" ry="3" class="actor actor-top"></rect><text x="289" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="289" dy="0">加载引擎</tspan></text></g></g><g><line id="actor0" x1="75" y1="65" x2="75" y2="625" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="U" data-et="life-line" data-id="U"></line><g id="root-0" data-et="participant" data-type="participant" data-id="U"><rect x="0" y="0" fill="#eaeaea" stroke="#666" width="150" height="65" name="U" rx="3" ry="3" class="actor actor-top"></rect><text x="75" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="75" dy="0">图片节点</tspan></text></g></g><style>#chart2{font-family:sans-serif;font-size:15px;fill:#1d3d37;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chart2 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chart2 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chart2 .error-icon{fill:#f6f7f9;}#chart2 .error-text{fill:#090806;stroke:#090806;}#chart2 .edge-thickness-normal{stroke-width:1px;}#chart2 .edge-thickness-thick{stroke-width:3.5px;}#chart2 .edge-pattern-solid{stroke-dasharray:0;}#chart2 .edge-thickness-invisible{stroke-width:0;fill:none;}#chart2 .edge-pattern-dashed{stroke-dasharray:3;}#chart2 .edge-pattern-dotted{stroke-dasharray:2;}#chart2 .marker{fill:#5b7973;stroke:#5b7973;}#chart2 .marker.cross{stroke:#5b7973;}#chart2 svg{font-family:sans-serif;font-size:15px;}#chart2 p{margin:0;}#chart2 .actor{stroke:#699e93;fill:#e8f5f0;stroke-width:1;}#chart2 rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart2 rect.note[data-look="neo"]{stroke:hsl(52.6829268293, 60%, 73.9215686275%);fill:#fff5ad;filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart2 text.actor&gt;tspan{fill:#1d3d37;stroke:none;}#chart2 .actor-line{stroke:#699e93;}#chart2 .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chart2 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#1d3d37;}#chart2 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#1d3d37;}#chart2 [id$="-arrowhead"] path{fill:#1d3d37;stroke:#1d3d37;}#chart2 .sequenceNumber{fill:#a4868c;}#chart2 [id$="-sequencenumber"]{fill:#1d3d37;}#chart2 [id$="-crosshead"] path{fill:#1d3d37;stroke:#1d3d37;}#chart2 .messageText{fill:#1d3d37;stroke:none;}#chart2 .labelBox{stroke:#699e93;fill:#e8f5f0;filter:none;}#chart2 .labelText,#chart2 .labelText&gt;tspan{fill:#1d3d37;stroke:none;}#chart2 .loopText,#chart2 .loopText&gt;tspan{fill:#1d3d37;stroke:none;}#chart2 .sectionTitle,#chart2 .sectionTitle&gt;tspan{fill:#1d3d37;stroke:none;}#chart2 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:#699e93;fill:#699e93;}#chart2 .note{stroke:hsl(52.6829268293, 60%, 73.9215686275%);fill:#fff5ad;}#chart2 .noteText,#chart2 .noteText&gt;tspan{fill:#333;stroke:none;font-weight:normal;}#chart2 .activation0{fill:#eef4fa;stroke:hsl(210, 54.5454545455%, 85.6862745098%);}#chart2 .activation1{fill:#eef4fa;stroke:hsl(210, 54.5454545455%, 85.6862745098%);}#chart2 .activation2{fill:#eef4fa;stroke:hsl(210, 54.5454545455%, 85.6862745098%);}#chart2 .actorPopupMenu{position:absolute;}#chart2 .actorPopupMenuPanel{position:absolute;fill:#e8f5f0;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chart2 .actor-man circle,#chart2 line{fill:#e8f5f0;stroke-width:2px;}#chart2 g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:#699e93;}#chart2 .node .neo-node{stroke:#699e93;}#chart2 [data-look="neo"].node rect,#chart2 [data-look="neo"].cluster rect,#chart2 [data-look="neo"].node polygon{stroke:url(#chart2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart2 [data-look="neo"].swimlane.cluster rect{filter:none;}#chart2 [data-look="neo"].node path{stroke:url(#chart2-gradient);stroke-width:1px;}#chart2 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart2 [data-look="neo"].node .neo-line path{stroke:#699e93;filter:none;}#chart2 [data-look="neo"].node circle{stroke:url(#chart2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart2 [data-look="neo"].node circle .state-start{fill:#000000;}#chart2 [data-look="neo"].icon-shape .icon{fill:url(#chart2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart2 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chart2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chart2 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g></g><defs><symbol id="chart2-computer" width="24" height="24"><path transform="scale(.5)" d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"></path></symbol></defs><defs><symbol id="chart2-database" fill-rule="evenodd" clip-rule="evenodd"><path transform="scale(.5)" d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"></path></symbol></defs><defs><symbol id="chart2-clock" width="24" height="24"><path transform="scale(.5)" d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"></path></symbol></defs><defs><marker id="chart2-arrowhead" refX="7.9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker id="chart2-crosshead" markerWidth="15" markerHeight="8" orient="auto" refX="4" refY="4.5"><path fill="none" stroke="#000000" stroke-width="1pt" d="M 1,2 L 6,7 M 6,2 L 1,7" style="stroke-dasharray: 0, 0;"></path></marker></defs><defs><marker id="chart2-filled-head" refX="15.5" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker id="chart2-sequencenumber" refX="15" refY="15" markerWidth="60" markerHeight="40" orient="auto"><circle cx="15" cy="15" r="6"></circle></marker></defs><defs><marker id="chart2-solidTopArrowHead" refX="7.9" refY="7.25" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 8 L 0 8 z"></path></marker></defs><defs><marker id="chart2-solidBottomArrowHead" refX="7.9" refY="0.75" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 0 L 0 8 z"></path></marker></defs><defs><marker id="chart2-stickTopArrowHead" refX="7.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 7 7" stroke="black" stroke-width="1.5" fill="none"></path></marker></defs><defs><marker id="chart2-stickBottomArrowHead" refX="7.5" refY="0" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 7 L 7 0" stroke="black" stroke-width="1.5" fill="none"></path></marker></defs><text x="181" y="80" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">首次请求</text><line x1="76" y1="119" x2="285" y2="119" class="messageLine0" data-et="message" data-id="i0" data-from="U" data-to="E" stroke-width="2" stroke="none" marker-end="url(#chart2-arrowhead)" style="fill: none;"></line><text x="388" y="134" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">read</text><line x1="290" y1="173" x2="485" y2="173" class="messageLine0" data-et="message" data-id="i1" data-from="E" data-to="S" stroke-width="2" stroke="none" marker-end="url(#chart2-arrowhead)" style="fill: none;"></line><text x="391" y="188" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">读取失败</text><line x1="488" y1="227" x2="293" y2="227" class="messageLine1" data-et="message" data-id="i2" data-from="S" data-to="E" stroke-width="2" stroke="none" marker-end="url(#chart2-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"></line><text x="184" y="242" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">Failed Read</text><line x1="288" y1="281" x2="79" y2="281" class="messageLine1" data-et="message" data-id="i3" data-from="E" data-to="U" stroke-width="2" stroke="none" marker-end="url(#chart2-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"></line><text x="181" y="296" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">用户重试</text><line x1="76" y1="335" x2="285" y2="335" class="messageLine0" data-et="message" data-id="i4" data-from="U" data-to="E" stroke-width="2" stroke="none" marker-end="url(#chart2-arrowhead)" style="fill: none;"></line><text x="388" y="350" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">重新读取</text><line x1="290" y1="389" x2="485" y2="389" class="messageLine0" data-et="message" data-id="i5" data-from="E" data-to="S" stroke-width="2" stroke="none" marker-end="url(#chart2-arrowhead)" style="fill: none;"></line><text x="391" y="404" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">图片字节</text><line x1="488" y1="443" x2="293" y2="443" class="messageLine1" data-et="message" data-id="i6" data-from="S" data-to="E" stroke-width="2" stroke="none" marker-end="url(#chart2-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"></line><text x="184" y="458" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">Ready</text><line x1="288" y1="497" x2="79" y2="497" class="messageLine1" data-et="message" data-id="i7" data-from="E" data-to="U" stroke-width="2" stroke="none" marker-end="url(#chart2-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"></line><text x="181" y="512" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">同键再次打开</text><line x1="76" y1="551" x2="285" y2="551" class="messageLine0" data-et="message" data-id="i8" data-from="U" data-to="E" stroke-width="2" stroke="none" marker-end="url(#chart2-arrowhead)" style="fill: none;"></line><text x="184" y="566" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">命中内存时跳过读取</text><line x1="288" y1="605" x2="79" y2="605" class="messageLine1" data-et="message" data-id="i9" data-from="E" data-to="U" stroke-width="2" stroke="none" marker-end="url(#chart2-arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"></line></svg><span>放大图表 ↗</span></button></figure>
+<h3 id="d0h9">代码走读 · 从 960 × 600 到 480 × 480</h3>
+<p><code>processImage</code> 在 Dispatchers.Default 进入平台实现，先读取尺寸，再调用 <code>withPlan</code>。正方形目标的比例为 1，中心裁剪取原图中间 600 × 600，左偏移为 180。缩放比取目标宽高约束与 1 三者的最小值，此处为 0.8。关闭中心裁剪则保留 960 × 600，比例为 0.5，输出 480 × 300。任一维舍入后至少 1 px。尺寸很小时优先不放大。平台编码后才返回成功。</p>
+<h2 id="d0h10">08 状态与生命周期</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>发生的操作</th>
+<th>调用者可见结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>进入组合</td>
+<td>取得最近 Provider 或创建独立引擎</td>
+<td>加载中，可展示 placeholder</td>
+</tr>
+<tr>
+<td>请求被替换</td>
+<td>旧节点离开，旧重试闭包失效</td>
+<td>新节点独立展示状态</td>
+</tr>
+<tr>
+<td>调整 memoryBytes</td>
+<td>使用新引擎，旧加载器关闭</td>
+<td>原内存缓存不再共享，0 或负值关闭内存缓存</td>
+</tr>
+<tr>
+<td>移除子项</td>
+<td>Coil 取消该项，保留父级资源</td>
+<td>兄弟组件仍可加载</td>
+</tr>
+<tr>
+<td>移除 Provider</td>
+<td>shutdown 并关闭已创建的 HttpClient</td>
+<td>不承诺删除持久化磁盘缓存</td>
+</tr>
+</tbody></table></div>
+<p>onState 通过 LaunchedEffect 观察已提交的状态，快速变化可能合并。不要按回调次数计费或做事务。onRetry 仅报告用户动作。进程重建后重试次数不恢复。</p>
+<h2 id="d0h11">09 异常处理</h2>
+<h3 id="d0h12">崩溃风险与排查</h3>
+<ul>
+<li>图片不显示先检查布局宽高，再检查 InvalidRequest。401 / 403 对应 AccessDenied，404 / 410 对应 NotFound，其他 HTTP 错误归 Network。自定义读取异常为 Read，普通非 IO 解码失败为 Decode。映射只提供恢复方向，不能从分类推断服务器的全部原因。</li>
+<li>图片处理的 InvalidOptions 覆盖非正尺寸和质量超出 0 至 100。空输入或无法读取图像返回 InvalidImage。输入超过 32 MiB、任一边超过 16384 或超过 1600 万像素返回 TooLarge。编码器返回空数据为 EncodeFailed。底层直接抛出的普通异常统一归入 InvalidImage。</li>
+<li>这些限制仅适用于 processImage。解码前的字节数组已占用内存，原图与目标缓冲可能同时存在。调用方要限制并发和下载体积，尤其是 Web 和低内存设备。内存耗尽、原生崩溃、宿主回调抛错没有兜底保证。</li>
+<li>主动取消应继续传播。平台同步编解码可能已开始，返回前检查取消。需要中断阻塞 NAS 读取时由宿主关闭底层资源。不要记录 URL、头或原始字节，排查优先使用失败类型、阶段和尺寸。</li>
+</ul>
+<h3 id="d0h13">读代码时容易误解的分支</h3>
+<p><code>memoryHit = false</code> 可能来自磁盘、网络或宿主字节。手写 cacheKey 会改变资源身份，传相同键可能错误复用另一张图片。私有 URL 的 None 策略会先于手写键生效，防止读取和写入两方向绕过。<code>failure</code> 插槽若保存了重试函数，节点退出后再调用会被忽略。单个失败节点第一次接受重试便离开失败态，重复点击不能反复启动旧请求。</p>
+<h2 id="d0h14">10 跨平台设计</h2>
+<p><a href="#file-7">BitmapCodec</a> 先读 bounds，再解码并绘制到独立 Bitmap，两层 finally 释放。其他目标的 <a href="#file-11">SkiaCodec</a> 先通过 Codec 读取尺寸，然后创建栅格 Surface、绘制并编码。使用 use 关闭本次创建的原生资源。浏览器执行受 CORS、文件访问和 Skia 初始化条件限制。具体运行证据见<a href="#d2">自测与评分</a>。</p>
+<h2 id="d0h15">11 扩展与维护</h2>
+<p>新增鉴权方案优先由业务仓库提供 Custom，避免新增全局 Token。调整网络接入时复测同 URL 换请求头、取消、重试及缓存隔离。若需要新输出格式，先确认各平台编码和透明通道支持，再补同一张样图的独立解码断言。公开密封类型新增分支可能影响调用方穷尽匹配，需随版本说明。</p>
+<h2 id="d0h16">12 源码阅读指南</h2>
+<p>先读 <a href="#file-6">ImageRequestTest</a> 理解策略，再读 EngineTest 的本地服务和 <a href="#file-3">SceneTest</a> 的实际点击，最后读 <a href="#file-9">PlanTest</a> 与 <a href="#file-10">CodecTest</a>。前者验证计算，后者用另一个解码器读回像素。</p>
+<h2 id="d0h17">性能边界与取舍</h2>
+<p>列表在共同祖先放一个 <code>ProvideJdcrImages</code>，子项复用缓存和连接。每个来源按资源标识和版本 remember。Bytes 构造时做防御性复制，真正读取副本的工作交给 Custom 的 Fetcher，内存命中会跳过这次读取。若每次重组都创建新的 Bytes，仍会复制并触发新请求。</p>
+<p>处理模块用 <code>Dispatchers.Default.limitedParallelism(2)</code> 限制同步编解码的并行度。限制只作用于 processImage，不控制 Coil 的下载或显示，也不限制等待中的输入总量。宿主批量处理时应逐张读取，避免把整本相册的原始字节排进队列。Web 单线程环境仍可能阻塞绘制。</p>
+<p>Android 在读取尺寸后选择不超过裁剪区与输出宽高比值的最大二次幂作为 inSampleSize。例如宽高可分别缩小 10 倍和 12 倍时选 8。解码器对奇数尺寸会取整，Plan.sampled 用实际尺寸重新定位中心。输出尺寸保持不变，像素细节可能变化。Skia 端只保证输出画布尺寸，不承诺同样的解码内存节省。见<a href="#d2">性能验证</a>。</p>
+</article>
+<article><h1 id="d1">使用指南</h1>
+<h2 id="d1h1">本地发布与接入</h2>
+<p>在装有 Xcode 和 Android SDK 37.1 的 Mac 上用 JDK 17 运行。首次构建需要下载依赖。开发时建议在同一台电脑使用独立 Maven 目录。</p>
+<div class="sample"><div class="toolbar">sh<button class="copy">复制</button></div><pre><code class="language-sh">./gradlew -Dmaven.repo.local=<span class="hljs-string">"<span class="hljs-variable">$HOME</span>/.jdcr-image-repo"</span> -Pversion=0.1.0-<span class="hljs-built_in">local</span> publishToMavenLocal</code></pre></div>
+<p>消费项目的 settings.gradle.kts 在 dependencyResolutionManagement.repositories 保留 google()、mavenCentral()，再添加以下仓库。</p>
+<div class="sample"><div class="toolbar">kotlin<button class="copy">复制</button></div><pre><code class="language-kotlin">maven {
+    url = uri(System.getProperty(<span class="hljs-string">"user.home"</span>) + <span class="hljs-string">"/.jdcr-image-repo"</span>)
+    content { includeGroup(<span class="hljs-string">"com.github.ljwx.JdcrImage"</span>) }
+}</code></pre></div>
+<p>在 commonMain.dependencies 按需加入以下坐标。仅压缩时只需第二行。Android 使用 minSdk 24 及以上，网络图片需在宿主 Manifest 声明 android.permission.INTERNET。示例用到 Compose 编译插件。</p>
+<div class="sample"><div class="toolbar">kotlin<button class="copy">复制</button></div><pre><code class="language-kotlin">implementation(<span class="hljs-string">"com.github.ljwx.JdcrImage:image-compose:0.1.0-local"</span>)
+implementation(<span class="hljs-string">"com.github.ljwx.JdcrImage:image-processing:0.1.0-local"</span>)</code></pre></div>
+<h2 id="d1h2">从第一张图开始</h2>
+<p>下面的共享页面接收真实图片直链。根部只放一次 ProvideJdcrImages，列表项直接调用 JdcrImage。</p>
+<div class="sample"><div class="toolbar">kotlin<button class="copy">复制</button></div><pre><code class="language-kotlin"><span class="hljs-keyword">import</span> androidx.compose.foundation.layout.size
+<span class="hljs-keyword">import</span> androidx.compose.runtime.Composable
+<span class="hljs-keyword">import</span> androidx.compose.ui.Modifier
+<span class="hljs-keyword">import</span> androidx.compose.ui.layout.ContentScale
+<span class="hljs-keyword">import</span> androidx.compose.ui.unit.dp
+<span class="hljs-keyword">import</span> com.jdcr.image.*
+
+<span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">Cover</span><span class="hljs-params">(url: <span class="hljs-type">String</span>)</span></span> {
+    ProvideJdcrImages {
+        JdcrImage(
+            request = JdcrImageRequest(ImageSource.Url(url)),
+            contentDescription = <span class="hljs-string">"专辑封面"</span>,
+            modifier = Modifier.size(<span class="hljs-number">96.</span>dp),
+            contentScale = ContentScale.Crop,
+        )
+    }
+}</code></pre></div>
+<p>外层 Box 根据 modifier 决定占位尺寸。子图跟随父容器。请指定高度、size 或宽度加 aspectRatio。没有任何尺寸约束的空容器可能没有显示面积。ContentScale.Crop 控制屏幕绘制，导出时的 centerCrop 决定实际像素。</p>
+<h2 id="d1h3">核心实现与注意事项</h2>
+<h3 id="d1h4">选择来源</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th>创建与复用</th>
+<th>宿主责任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ImageSource.Url(url, headers)</code></td>
+<td>复制请求头，URL 和头按值比较</td>
+<td>从可信来源取得直链，只有 HTTPS 可带头。授权变化后传新请求</td>
+</tr>
+<tr>
+<td><code>ImageSource.Local(location)</code></td>
+<td>绝对路径、file、content、android.resource、jar 前缀</td>
+<td>确保所在平台确实可读，URI 授权失效后重新选图</td>
+</tr>
+<tr>
+<td><code>ImageSource.Bytes(bytes)</code></td>
+<td>构造复制，read() 再返回副本</td>
+<td>用 remember 或状态持有，避免重组中反复复制大图</td>
+</tr>
+<tr>
+<td><code>ImageSource.Custom(read)</code></td>
+<td>每次未命中时执行挂起读取</td>
+<td>提供有大小上限、可取消的读取，关闭自己的文件和连接。阻塞 IO 切换到合适调度器</td>
+</tr>
+</tbody></table></div>
+<p>以下函数适用于 NAS、加密文件或 CMP 资源。把读取逻辑留在业务仓库，只返回图片数据。可在应用中提供 <code>{ Res.readBytes("files/cover.png") }</code>，使用宿主生成的 Res 类型。自定义来源和字节来源按对象身份区分，应随资源版本或账号变更重新创建。</p>
+<div class="sample"><div class="toolbar">kotlin<button class="copy">复制</button></div><pre><code class="language-kotlin"><span class="hljs-keyword">import</span> com.jdcr.image.*
+
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">thumbnail</span><span class="hljs-params">(key: <span class="hljs-type">String</span>, read: <span class="hljs-type">suspend</span> () -&gt; <span class="hljs-type">ByteArray</span>)</span></span> =
+    JdcrImageRequest(ImageSource.Custom(read), size = ImageSize(<span class="hljs-number">320</span>, <span class="hljs-number">180</span>), cacheKey = key)</code></pre></div>
+<h3 id="d1h5">请求与缓存</h3>
+<p><code>isValid()</code> 用于发起前的基本校验，无法证明地址可信、资源可访问或响应为图片。<code>ImageSize</code> 宽高单位是像素，显式值各为 1 至 8192，默认跟随布局。请求尺寸是解码目标，实际尺寸读 <code>ImageState.Ready.size</code>。<code>effectiveCache()</code> 给出按来源收紧后的策略。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th>Default</th>
+<th>Memory</th>
+<th>None</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>无请求头且无查询、片段的 URL</td>
+<td>允许 Coil 内存与磁盘缓存</td>
+<td>仅内存</td>
+<td>关闭</td>
+</tr>
+<tr>
+<td>含头、查询或片段的 URL</td>
+<td>关闭</td>
+<td>关闭</td>
+<td>关闭</td>
+</tr>
+<tr>
+<td>Local</td>
+<td>仅内存</td>
+<td>仅内存</td>
+<td>关闭</td>
+</tr>
+<tr>
+<td>Bytes / Custom</td>
+<td>有 cacheKey 时仅内存</td>
+<td>有 cacheKey 时仅内存</td>
+<td>关闭</td>
+</tr>
+</tbody></table></div>
+<p>关闭指 Coil 的两级缓存。浏览器、服务端与操作系统有各自策略。路径本身含令牌、结果随 Cookie 改变或文件内容可原地更新时，主动使用 <code>ImageCache.None</code> 或版本化资源。自定义键须包含来源、账号范围、资源版本和必要的尺寸差异，禁止包含凭据。切换用户时销毁旧 Provider，不把公开 URL 的磁盘缓存当成账号私有空间。</p>
+<h3 id="d1h6">展示与重试</h3>
+<p><code>placeholder</code> 和 <code>error</code> 接收 Painter。<code>fadeMillis</code> 默认 160，限制在 0 到 1000，设为 0 关闭。通过 modifier.clip 处理圆角，父层 Box 叠加渐变遮罩。<code>failure</code> 插槽独立控制按钮，默认中文“重新加载”，国际化时由宿主替换。<code>onRetry</code> 只通知一次重试意图，内部已重新发起请求。普通回调运行在 UI 上，避免抛错或执行耗时操作。</p>
+<div class="sample"><div class="toolbar">kotlin<button class="copy">复制</button></div><pre><code class="language-kotlin"><span class="hljs-keyword">import</span> androidx.compose.foundation.layout.size
+<span class="hljs-keyword">import</span> androidx.compose.material3.Text
+<span class="hljs-keyword">import</span> androidx.compose.material3.TextButton
+<span class="hljs-keyword">import</span> androidx.compose.runtime.Composable
+<span class="hljs-keyword">import</span> androidx.compose.ui.Modifier
+<span class="hljs-keyword">import</span> androidx.compose.ui.unit.dp
+<span class="hljs-keyword">import</span> com.jdcr.image.*
+
+<span class="hljs-meta">@Composable</span>
+<span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">Preview</span><span class="hljs-params">(input: <span class="hljs-type">JdcrImageRequest</span>, describe: (<span class="hljs-type">ImageState</span>) -&gt; <span class="hljs-type">Unit</span>)</span></span> {
+    JdcrImage(input, <span class="hljs-string">"缩略图"</span>, Modifier.size(<span class="hljs-number">120.</span>dp), onState = describe,
+        failure = { reason, retry -&gt;
+            <span class="hljs-keyword">if</span> (reason == ImageFailure.InvalidRequest) Text(<span class="hljs-string">"请检查地址"</span>)
+            <span class="hljs-keyword">else</span> TextButton(onClick = retry) { Text(<span class="hljs-string">"重试"</span>) }
+        })
+}</code></pre></div>
+<p>该自定义按钮示例需要宿主显式依赖 Material 3。授权过期时应刷新凭据并更新请求，重复提交旧请求不会刷新登录态。</p>
+<h3 id="d1h7">生成实际文件内容</h3>
+<div class="sample"><div class="toolbar">kotlin<button class="copy">复制</button></div><pre><code class="language-kotlin"><span class="hljs-keyword">import</span> com.jdcr.image.*
+
+<span class="hljs-keyword">suspend</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">exportCover</span><span class="hljs-params">(input: <span class="hljs-type">ByteArray</span>)</span></span>: EditResult =
+    processImage(input, ImageEdit(<span class="hljs-number">480</span>, <span class="hljs-number">480</span>, centerCrop = <span class="hljs-literal">true</span>, quality = <span class="hljs-number">80</span>))</code></pre></div>
+<p><code>EditResult.Success.image</code> 包含 <code>EncodedImage.bytes</code>、width 和 height。交给文件库保存或网络层上传。失败读 <code>EditResult.Failure.reason</code>。不会改写输入文件。直到函数返回都不要修改原数组。JPEG 默认质量 85，透明区域使用白底。PNG 保留透明度，quality 仍需合法，但不作为有损质量调节。quality 不承诺具体文件大小。单帧处理不承诺保留元数据或执行 EXIF 方向纠正。</p>
+</article>
+<article><h1 id="d2">自测与评分</h1>
+<h2 id="d2h1">Android 图片工作台</h2>
+<p>运行 <code>./gradlew :app:assembleDebug</code> 后可在 Android Studio 选择 app 运行。样图由项目内置，测试只验证 JdcrImage。预览不保存图片，不会替用户上传。当用户点“加载链接”时才向输入地址请求图片。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>应看到</th>
+<th>必须另外确认</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>打开<a href="../app/src/main/kotlin/com/jdcr/image/demo/MainActivity.kt" target="_blank" rel="noopener">浏览与重试</a>，重开样图</td>
+<td>首次显示晨雾和帆船，同一 Provider 下再次打开通常命中内存</td>
+<td>缓存被回收后允许重新解码</td>
+</tr>
+<tr>
+<td>从设备选择后取消，再选一张图片</td>
+<td>取消保留当前内容，授权后显示新图</td>
+<td>需 Android 设备与系统选择器</td>
+</tr>
+<tr>
+<td>加载可信 HTTPS 直链</td>
+<td>显示图片与实际尺寸，失败可重试</td>
+<td>避免在公共场合输入私密链接</td>
+</tr>
+<tr>
+<td>体验一次读取失败，点图中重新加载</td>
+<td>首次读取失败，第二次显示晨雾，计数为 1</td>
+<td>仅注入首次来源错误，后续执行真实解码</td>
+</tr>
+<tr>
+<td>打开<a href="../app/src/main/kotlin/com/jdcr/image/demo/Editor.kt" target="_blank" rel="noopener">裁剪与压缩</a></td>
+<td>方图 480 × 480，关闭裁剪为 480 × 300</td>
+<td>核对帆船位置和实际字节数</td>
+</tr>
+<tr>
+<td>切换 PNG、JPEG 和质量</td>
+<td>PNG 隐藏质量条，JPEG 重编码后更新预览</td>
+<td>质量值与文件大小没有线性关系</td>
+</tr>
+</tbody></table></div>
+<h2 id="d2h2">自动化与公开接口</h2>
+<div class="sample"><div class="toolbar">sh<button class="copy">复制</button></div><pre><code class="language-sh">./gradlew jvmTest testAndroidHostTest compileTestKotlinIosArm64
+./gradlew compileKotlinJs compileKotlinWasmJs :app:assembleDebug :app:lintDebug</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>证据与场景</th>
+<th>缺口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ImageSource.Url、Local、Bytes.read、Custom</td>
+<td>ImageRequestTest 验证输入副本，EngineTest 读文件、内存和自定义内容</td>
+<td>系统 URI 与 NAS 实连</td>
+</tr>
+<tr>
+<td>JdcrImageRequest、ImageSize、ImageCache、isValid、effectiveCache</td>
+<td>校验非法地址、尺寸、缓存键、请求头及强制关闭缓存</td>
+<td>实际磁盘命中和逐出</td>
+</tr>
+<tr>
+<td>ProvideJdcrImages、JdcrImage、ImageState、ImageFailure</td>
+<td>SceneTest 在 JVM 渲染并点击重试，验证销毁后旧回调失效。EngineTest 通过回环 HTTP 验证 401、404、500 与签名请求不复用</td>
+<td>真实设备授权、动效、低内存回收</td>
+</tr>
+<tr>
+<td>ImageEdit、ImageFormat、processImage、EditResult、EditFailure、EncodedImage</td>
+<td>PlanTest 核对极细图、裁剪原点与分配上限。CodecTest 通过 ImageIO 独立读回 Skia 输出并核对像素和透明度</td>
+<td>Bitmap 实机、跨端 JPEG 色差和压力测试</td>
+</tr>
+</tbody></table></div>
+<p>本轮 21 个不同测试，JVM 21 次与 Android 宿主 8 次共 29 次通过，后者重跑共享用例。iOS ARM64 仅编译测试。Android Demo 组装通过，Lint 为 0 错误、13 个版本或目标 API 提示。独立消费工程从临时 Maven 仓库引入 image-compose、image-processing，在 JVM、iOS ARM64、JS、Wasm 编译示例通过。未运行真机、模拟器或浏览器内的图片 SDK。</p>
+<h2 id="d2h3">性能验证</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>本机结果</th>
+<th>复测方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JVM 单张缩略图</td>
+<td>中位数 2.58 ms，P95 2.88 ms</td>
+<td>CodecTest.fullHdThumbnailBaseline 使用合成 1920 × 1080 JPEG，预热 4 次后顺序测 20 次，统计调用 processImage 到返回 320 × 180 JPEG 的时间，不含读文件或绘制</td>
+</tr>
+<tr>
+<td>重复加载</td>
+<td>首次成功后再请求 100 次均命中内存，关闭缓存后 100 次均读取来源</td>
+<td>EngineTest.repeatedRequestsRespectCachePolicy，顺序执行，未覆盖并发去重</td>
+</tr>
+<tr>
+<td>重组</td>
+<td>更改描述 50 次，关闭缓存，全程只读取 1 次</td>
+<td>SceneTest.changingDescriptionDoesNotReloadImage 在 JVM 离屏渲染，保持同一请求</td>
+</tr>
+<tr>
+<td>Android 缩略采样</td>
+<td>4000 × 3000 缩至 400 × 300 时选择 8 倍采样</td>
+<td>PlanTest 验证计算。按每像素 4 字节估算，源像素缓冲由 45.8 MiB 降至 0.72 MiB，未计输出和解码暂存，未实测峰值</td>
+</tr>
+</tbody></table></div>
+<p>运行 <code>./gradlew :image-processing:jvmTest --rerun-tasks --info</code> 查看新的 median 和 p95。只在相同设备与工具链下比较，多跑几次。小样本计时不作 CI 硬阈值。真机还需固定一批素材，冷启动和热缓存各滚动 3 轮，记录慢帧、峰值内存和来源读取次数，再对比连续处理多张大图与中途取消后的内存回落。</p>
+<h2 id="d2h4">首版九维评估</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>权重</th>
+<th>分数</th>
+<th>判断依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>职责分离</td>
+<td>20%</td>
+<td>9</td>
+<td>请求、渲染、输出可以单独变更</td>
+</tr>
+<tr>
+<td>异常安全</td>
+<td>15%</td>
+<td>8</td>
+<td>取消传播、失败分类、分配限制，仍依赖宿主输入与原生解码</td>
+</tr>
+<tr>
+<td>稳健</td>
+<td>15%</td>
+<td>7.5</td>
+<td>已有重试、取消、服务异常与像素回归，缺真机压力证据</td>
+</tr>
+<tr>
+<td>简洁</td>
+<td>10%</td>
+<td>8.5</td>
+<td>两个主入口，公共选项可省略</td>
+</tr>
+<tr>
+<td>干净</td>
+<td>8%</td>
+<td>8.5</td>
+<td>引擎和编解码类型未进入公共契约</td>
+</tr>
+<tr>
+<td>优雅</td>
+<td>7%</td>
+<td>8</td>
+<td>插槽和状态可组合，尺寸需要明确约束</td>
+</tr>
+<tr>
+<td>灵活</td>
+<td>7%</td>
+<td>8.5</td>
+<td>挂起读取支持多种仓库，仍要整张图片进入内存</td>
+</tr>
+<tr>
+<td>跨平台</td>
+<td>8%</td>
+<td>7.5</td>
+<td>多目标编译与制品消费通过，运行证据集中在 JVM</td>
+</tr>
+<tr>
+<td>长期维护</td>
+<td>10%</td>
+<td>8</td>
+<td>有独立发布和源码索引，尚无跨版本验证</td>
+</tr>
+</tbody></table></div>
+<p>加权评估为 <strong>8.2 / 10</strong>。这是首版设计自评，运行可靠性仍需平台数据。</p>
+</article>
+<article><h1 id="d3">升级与行为变更</h1>
+<h2 id="d3h1">0.1.0-SNAPSHOT</h2>
+<p>首版独立源码库，默认版本用于开发，可通过 -Pversion 指定本地发布版本。保留原 Git 历史与 Apache 2.0 许可证。没有自动修改 KmpApp、迁移原来的缓存或创建远程版本标签。</p>
+<h3 id="d3h2">接入旧项目</h3>
+<ol>
+<li>保留原有的图片来源和授权管理，先替换一处预览。仅公开静态 URL 允许默认缓存。带头、查询或片段的 URL 强制禁用 Coil 的内存和磁盘缓存。</li>
+<li>以资源版本和用户作用域定义缓存键。需要完整下载文件的业务继续使用下载库。展示成功不表示已经持久化文件。</li>
+<li>对比同一张透明 PNG、超宽图和损坏文件。处理模块的中心裁剪先取源区域，再缩小。不会默认放大小图。回退时恢复原来的调用和依赖，不需要清理业务数据库。</li>
+</ol>
+<h3 id="d3h3">平台与依赖</h3>
+<p>项目使用 Kotlin 2.4.21、Compose Multiplatform 1.13.0、Ktor 3.6.2、Coil 3.6.3。试编 Coil 3.7.0 时 Kotlin/Native 报告其 KLIB ABI 2.5.0 不兼容，因此保留 3.6.3。Coil 声明 Skiko 0.150.1，当前 CMP 构建解析为 0.156.1。兼容性提示保留，JVM 已实际加载和处理，其他端需在真实应用中复测。单独接入处理库的 JVM 宿主还需要为目标系统提供 Skiko 原生运行时，Web 宿主需要加载 Skia 运行环境。</p>
+<p>当前覆盖 Android、JVM、iOS ARM64、iOS Simulator ARM64、JS 和 Wasm 的发布目标。平台差异通过模块内部源集隔离。GIF 动画、视频帧、相册管理、复杂编辑、超大图分块、EXIF 方向校正及原图后台下载暂未提供。</p>
+<h3 id="d3h4">文档维护</h3>
+<p>设计或 API 改动后同步维护使用指南、自测与评分、架构和本页。使用 JdcrDevBase 的公共规范目录中的生成开发百科脚本，按百科生成说明仅传 JdcrImage 目录，生成后检查源码、异常类型、测试搜索与章节跳转。阅读离线百科无需其他仓库。</p>
+<h2 id="d3h5">0.1.0 性能调整</h2>
+<ul>
+<li>ImageSource.Bytes 改为在缓存未命中时读取，避免组合阶段无条件复制。带 cacheKey 的请求仍按原规则命中内存缓存。</li>
+<li>processImage 限制同时处理的任务数为两个，取消仍会继续向调用方传播。</li>
+<li>Android 缩略图使用 inSampleSize，大图的中间像素缓冲会下降，像素细节可能与完整解码后缩放有差异。</li>
+<li>新增 JVM 全高清缩略图性能基线，仅用于回归比较，不能替代真机测试。</li>
+</ul>
+</article>
+<article><h1 id="d4">JdcrImage 图片库文档导航</h1>
+<p>从一张媒体封面的加载、重试和导出，了解图片来源、缓存身份、组件生命周期和平台编解码。</p>
+<ul>
+<li><a href="#d0">架构设计与演进</a> 包含流程图、代码走读和故障排查。</li>
+<li><a href="#d1">使用指南</a> 包含接入配置、API 示例与默认行为。</li>
+<li><a href="#d2">自测与评分</a> 按场景映射公开接口、测试证据和验证缺口。</li>
+<li><a href="#d3">升级与行为变更</a> 包含平台限制、首版约束与后续维护边界。</li>
+<li><a href="#top">开发百科</a> 可离线搜索以上章节、实现与测试。</li>
+</ul>
+</article>
+</div></main></div>
+<dialog aria-label="图表详情"><form method="dialog"><button>关闭 ×</button></form><div></div></dialog>
+<script type="application/json" id="library">{"files":[{"path":"image-compose/src/commonMain/kotlin/com/jdcr/image/Engine.kt","module":"image-compose","platform":"commonMain","text":"package com.jdcr.image\n\nimport coil3.ImageLoader\nimport coil3.PlatformContext\nimport coil3.decode.DataSource\nimport coil3.fetch.Fetcher\nimport coil3.fetch.SourceFetchResult\nimport coil3.memory.MemoryCache\nimport coil3.network.HttpException\nimport coil3.network.NetworkHeaders\nimport coil3.network.httpHeaders\nimport coil3.network.ktor3.KtorNetworkFetcherFactory\nimport coil3.request.CachePolicy\nimport coil3.request.ImageRequest\nimport coil3.request.crossfade\nimport coil3.request.maxBitmapSize\nimport coil3.serviceLoaderEnabled\nimport coil3.size.Size\nimport io.ktor.client.HttpClient\nimport kotlinx.coroutines.CancellationException\nimport okio.Buffer\n\ninternal class Engine(private val context: PlatformContext, memoryBytes: Long) {\n    private val client = lazy { HttpClient { followRedirects = false } }\n    val loader = ImageLoader.Builder(context)\n        .serviceLoaderEnabled(false)\n        .components {\n            add(KtorNetworkFetcherFactory(httpClient = { client.value }))\n            add(Fetcher.Factory\u003cImageSource.Custom> { source, options, _ ->\n                Fetcher {\n                    val data = try {\n                        source.read()\n                    } catch (cancel: CancellationException) {\n                        throw cancel\n                    } catch (_: Exception) {\n                        throw ReadFailed()\n                    }\n                    SourceFetchResult(\n                        source = coil3.decode.ImageSource(Buffer().write(data), options.fileSystem),\n                        mimeType = null,\n                        dataSource = DataSource.MEMORY,\n                    )\n                }\n            })\n        }\n        .memoryCache {\n            if (memoryBytes == 0L) null else MemoryCache.Builder().maxSizeBytes(memoryBytes).build()\n        }\n        .build()\n\n    fun request(input: JdcrImageRequest, fadeMillis: Int): ImageRequest {\n        val builder = ImageRequest.Builder(context)\n        val model: Any = when (val source = input.source) {\n            is ImageSource.Url -> {\n                val headers = NetworkHeaders.Builder()\n                source.headers.forEach { (key, value) -> headers[key] = value }\n                builder.httpHeaders(headers.build())\n                source.url\n            }\n            is ImageSource.Local -> source.location\n            is ImageSource.Bytes -> ImageSource.Custom { source.read() }\n            is ImageSource.Custom -> source\n        }\n        val cache = input.effectiveCache()\n        if (cache != ImageCache.Default) builder.diskCachePolicy(CachePolicy.DISABLED)\n        if (cache == ImageCache.None) builder.memoryCachePolicy(CachePolicy.DISABLED)\n        if (cache != ImageCache.None && input.cacheKey != null) {\n            builder.memoryCacheKey(\"jdcr:\" + input.cacheKey)\n            if (cache == ImageCache.Default) builder.diskCacheKey(\"jdcr:\" + input.cacheKey)\n        }\n        input.size?.let { builder.size(it.width, it.height).maxBitmapSize(Size(it.width, it.height)) }\n        return builder.data(model).crossfade(fadeMillis.coerceIn(0, 1000)).build()\n    }\n\n    fun close() {\n        loader.shutdown()\n        if (client.isInitialized()) client.value.close()\n    }\n}\n\nprivate class ReadFailed : Exception()\n\ninternal fun classify(error: Throwable, source: ImageSource): ImageFailure = when (error) {\n    is CancellationException -> throw error\n    is ReadFailed -> ImageFailure.Read\n    is HttpException -> when (error.response.code) {\n        401, 403 -> ImageFailure.AccessDenied\n        404, 410 -> ImageFailure.NotFound\n        else -> ImageFailure.Network\n    }\n    is okio.IOException -> if (source is ImageSource.Url) ImageFailure.Network else ImageFailure.Read\n    else -> ImageFailure.Decode\n}\n","pkg":"com.jdcr.image"},{"path":"image-compose/src/commonMain/kotlin/com/jdcr/image/JdcrImage.kt","module":"image-compose","platform":"commonMain","text":"package com.jdcr.image\n\nimport androidx.compose.foundation.layout.Box\nimport androidx.compose.material3.Text\nimport androidx.compose.material3.TextButton\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.graphics.painter.Painter\nimport androidx.compose.ui.layout.ContentScale\nimport coil3.compose.AsyncImage\nimport coil3.compose.LocalPlatformContext\nimport coil3.decode.DataSource\n\nprivate const val DefaultMemory = 32L * 1024 * 1024\nprivate val LocalEngine = staticCompositionLocalOf\u003cEngine?> { null }\n\n/** 放在应用或页面根部，子项共享内存缓存和网络连接。 */\n@Composable\nfun ProvideJdcrImages(\n    memoryBytes: Long = DefaultMemory,\n    content: @Composable () -> Unit,\n) {\n    val engine = rememberEngine(memoryBytes)\n    CompositionLocalProvider(LocalEngine provides engine, content = content)\n}\n\n@Composable\nprivate fun rememberEngine(memoryBytes: Long): Engine {\n    val context = LocalPlatformContext.current\n    val engine = remember(context, memoryBytes) { Engine(context, memoryBytes.coerceAtLeast(0)) }\n    DisposableEffect(engine) { onDispose { engine.close() } }\n    return engine\n}\n\n/** 请通过 Modifier 指定展示区域。重试由组件执行，onRetry 用于通知宿主。 */\n@Composable\nfun JdcrImage(\n    request: JdcrImageRequest,\n    contentDescription: String?,\n    modifier: Modifier = Modifier,\n    contentScale: ContentScale = ContentScale.Fit,\n    placeholder: Painter? = null,\n    error: Painter? = null,\n    fadeMillis: Int = 160,\n    onState: (ImageState) -> Unit = {},\n    onRetry: () -> Unit = {},\n    failure: @Composable (ImageFailure, retry: () -> Unit) -> Unit = { _, retry ->\n        TextButton(onClick = retry) { Text(\"重新加载\") }\n    },\n) {\n    val engine = LocalEngine.current ?: rememberEngine(DefaultMemory)\n    val notify by rememberUpdatedState(onState)\n    val retry by rememberUpdatedState(onRetry)\n    var attempt by remember(request) { mutableIntStateOf(0) }\n    Box(modifier, contentAlignment = Alignment.Center) {\n        // 请求头变化也必须重建节点，避免旧图片或回调在新会话中继续使用。\n        key(engine, request, attempt) {\n            var active by remember { mutableStateOf(true) }\n            DisposableEffect(Unit) { onDispose { active = false } }\n            var state by remember { mutableStateOf\u003cImageState>(ImageState.Loading) }\n            val model = remember(fadeMillis) {\n                if (request.isValid()) engine.request(request, fadeMillis) else null\n            }\n            LaunchedEffect(state) { notify(state) }\n            if (model == null) {\n                LaunchedEffect(Unit) { state = ImageState.Failed(ImageFailure.InvalidRequest) }\n            } else {\n                AsyncImage(\n                    model, contentDescription, engine.loader, Modifier.matchParentSize(),\n                    placeholder = placeholder, error = error, contentScale = contentScale,\n                    onLoading = { state = ImageState.Loading },\n                    onSuccess = {\n                        val image = it.result.image\n                        state = ImageState.Ready(\n                            ImageSize(image.width, image.height),\n                            it.result.dataSource == DataSource.MEMORY_CACHE,\n                        )\n                    },\n                    onError = { state = ImageState.Failed(classify(it.result.throwable, request.source)) },\n                )\n            }\n            val failed = state as? ImageState.Failed\n            if (failed != null) {\n                failure(failed.reason) {\n                    if (active && state is ImageState.Failed) {\n                        state = ImageState.Loading\n                        attempt++\n                        retry()\n                    }\n                }\n            }\n        }\n    }\n}\n","pkg":"com.jdcr.image"},{"path":"image-compose/src/jvmTest/kotlin/com/jdcr/image/EngineTest.kt","module":"image-compose","platform":"jvmTest","text":"package com.jdcr.image\n\nimport coil3.network.httpHeaders\nimport coil3.PlatformContext\nimport coil3.decode.DataSource\nimport coil3.request.ErrorResult\nimport coil3.request.SuccessResult\nimport com.sun.net.httpserver.HttpServer\nimport java.awt.image.BufferedImage\nimport java.io.ByteArrayOutputStream\nimport java.net.InetSocketAddress\nimport java.util.concurrent.atomic.AtomicInteger\nimport javax.imageio.ImageIO\nimport kotlinx.coroutines.*\nimport kotlin.test.*\n\ninternal fun samplePng() = ByteArrayOutputStream().also {\n    ImageIO.write(BufferedImage(48, 24, BufferedImage.TYPE_INT_RGB), \"png\", it)\n}.toByteArray()\n\nclass EngineTest {\n    private val engine = Engine(PlatformContext.INSTANCE, 4_000_000)\n    @AfterTest fun close() = engine.close()\n\n    private suspend fun execute(request: JdcrImageRequest) =\n        engine.loader.execute(engine.request(request, 0))\n\n    @Test fun privateHeadersStayOnRequestAndDisableBothCaches() {\n        val source = ImageSource.Url(\"https://example.com/img\", mapOf(\"Authorization\" to \"test\"))\n        val request = engine.request(JdcrImageRequest(source, ImageSize(80, 60), cacheKey = \"v1\"), 0)\n        assertEquals(\"test\", request.httpHeaders[\"Authorization\"])\n        assertEquals(coil3.request.CachePolicy.DISABLED, request.memoryCachePolicy)\n        assertEquals(coil3.request.CachePolicy.DISABLED, request.diskCachePolicy)\n        assertNull(request.memoryCacheKey)\n    }\n\n    @Test fun bytesAndFileDecode() = runBlocking {\n        val file = kotlin.io.path.createTempFile(suffix = \".png\").toFile()\n        try {\n            file.writeBytes(samplePng())\n            for (source in listOf(ImageSource.Local(file.absolutePath), ImageSource.Bytes(file.readBytes()))) {\n                val result = assertIs\u003cSuccessResult>(execute(JdcrImageRequest(source)))\n                assertEquals(48, result.image.width)\n                assertEquals(24, result.image.height)\n            }\n        } finally {\n            file.delete()\n        }\n        Unit\n    }\n\n    @Test fun customFetchCanFailThenHitMemory() = runBlocking {\n        var reads = 0\n        val source = ImageSource.Custom { if (++reads == 1) error(\"offline\") else samplePng() }\n        val request = JdcrImageRequest(source, cacheKey = \"sample\")\n        val error = assertIs\u003cErrorResult>(execute(request))\n        assertEquals(ImageFailure.Read, classify(error.throwable, source))\n        assertIs\u003cSuccessResult>(execute(request))\n        assertEquals(DataSource.MEMORY_CACHE, assertIs\u003cSuccessResult>(execute(request)).dataSource)\n        assertEquals(2, reads)\n    }\n\n    @Test fun repeatedRequestsRespectCachePolicy() = runBlocking {\n        var reads = 0\n        val data = samplePng()\n        val source = ImageSource.Custom { reads++; data }\n        val request = JdcrImageRequest(source, cacheKey = \"repeat\")\n        assertIs\u003cSuccessResult>(execute(request))\n        repeat(100) {\n            assertEquals(DataSource.MEMORY_CACHE, assertIs\u003cSuccessResult>(execute(request)).dataSource)\n        }\n        assertEquals(1, reads)\n        repeat(100) {\n            assertIs\u003cSuccessResult>(execute(request.copy(cache = ImageCache.None)))\n        }\n        assertEquals(101, reads)\n    }\n\n    @Test fun cancellationStopsRead() = runBlocking {\n        val started = CompletableDeferred\u003cUnit>()\n        val closed = CompletableDeferred\u003cUnit>()\n        val operation = launch {\n            execute(JdcrImageRequest(ImageSource.Custom {\n                started.complete(Unit)\n                try { awaitCancellation() } finally { closed.complete(Unit) }\n            }))\n        }\n        withTimeout(5000) { started.await(); operation.cancelAndJoin(); closed.await() }\n        assertTrue(operation.isCancelled)\n    }\n\n    @Test fun networkHandlesErrorsAndBypassesPrivateCache() = runBlocking {\n        val hits = AtomicInteger()\n        val data = samplePng()\n        val server = HttpServer.create(InetSocketAddress(\"127.0.0.1\", 0), 0)\n        server.createContext(\"/\") { call ->\n            hits.incrementAndGet()\n            call.sendResponseHeaders(call.requestURI.path.drop(1).toInt(), data.size.toLong())\n            call.responseBody.use { it.write(data) }\n        }\n        server.start()\n        try {\n            val root = \"http://127.0.0.1:${server.address.port}\"\n            for ((code, reason) in mapOf(401 to ImageFailure.AccessDenied, 404 to ImageFailure.NotFound, 500 to ImageFailure.Network)) {\n                val source = ImageSource.Url(\"$root/$code\")\n                val error = assertIs\u003cErrorResult>(execute(JdcrImageRequest(source, cache = ImageCache.None)))\n                assertEquals(reason, classify(error.throwable, source))\n            }\n            val private = JdcrImageRequest(ImageSource.Url(\"$root/200?sig=test\"))\n            repeat(2) { assertIs\u003cSuccessResult>(execute(private)) }\n            assertEquals(5, hits.get())\n        } finally {\n            server.stop(0)\n        }\n    }\n}\n","test":true},{"path":"image-compose/src/jvmTest/kotlin/com/jdcr/image/SceneTest.kt","module":"image-compose","platform":"jvmTest","text":"package com.jdcr.image\n\nimport androidx.compose.foundation.layout.fillMaxSize\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.ui.ExperimentalComposeUiApi\nimport androidx.compose.ui.ImageComposeScene\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.geometry.Offset\nimport androidx.compose.ui.input.pointer.PointerEventType\nimport java.util.concurrent.atomic.AtomicInteger\nimport kotlin.test.*\n\n@OptIn(ExperimentalComposeUiApi::class)\nclass SceneTest {\n    @Test fun changingDescriptionDoesNotReloadImage() {\n        val reads = AtomicInteger()\n        val data = samplePng()\n        val request = JdcrImageRequest(ImageSource.Custom { reads.incrementAndGet(); data })\n        val label = mutableStateOf(0)\n        var rendered = -1\n        val states = mutableListOf\u003cImageState>()\n        val scene = ImageComposeScene(120, 60) {\n            ProvideJdcrImages(memoryBytes = 0) {\n                val index = label.value\n                androidx.compose.runtime.SideEffect { rendered = index }\n                JdcrImage(request, \"封面 $index\", Modifier.fillMaxSize(), fadeMillis = 0, onState = { states.add(it) })\n            }\n        }\n        try {\n            for (i in 0 until 150) {\n                scene.render().close()\n                if (states.lastOrNull() is ImageState.Ready) break\n                Thread.sleep(10)\n            }\n            assertIs\u003cImageState.Ready>(states.lastOrNull())\n            for (i in 1..50) {\n                label.value = i\n                scene.render().close()\n                assertEquals(i, rendered)\n            }\n            assertEquals(1, reads.get())\n            assertIs\u003cImageState.Ready>(states.last())\n        } finally {\n            scene.close()\n        }\n    }\n\n    @Test fun staleRetryAfterDisposalDoesNotRefreshNewImage() {\n        var retry: (() -> Unit)? = null\n        var calls = 0\n        val scene = ImageComposeScene(100, 100) {\n            JdcrImage(JdcrImageRequest(ImageSource.Url(\"invalid\")), null,\n                onRetry = { calls++ }, failure = { _, action -> retry = action })\n        }\n        try {\n            repeat(5) { scene.render().close() }\n        } finally {\n            scene.close()\n        }\n        assertNotNull(retry).invoke()\n        assertEquals(0, calls)\n    }\n\n    @Test fun failedLoadCanBeRetriedThenReplaced() {\n        val attempts = AtomicInteger()\n        val png = samplePng()\n        val source = ImageSource.Custom {\n            if (attempts.incrementAndGet() == 1) error(\"offline\")\n            png\n        }\n        val request = mutableStateOf(JdcrImageRequest(source))\n        val states = mutableListOf\u003cImageState>()\n        var retries = 0\n        val scene = ImageComposeScene(300, 180) {\n            MaterialTheme {\n                ProvideJdcrImages {\n                    JdcrImage(request.value, \"sample\", Modifier.fillMaxSize(),\n                        fadeMillis = 0, onState = { states.add(it) }, onRetry = { retries++ })\n                }\n            }\n        }\n        try {\n            fun renderUntil(done: () -> Boolean) {\n                repeat(150) {\n                    scene.render().close()\n                    if (done()) return\n                    Thread.sleep(10)\n                }\n                fail(\"渲染超时，状态 $states\")\n            }\n            renderUntil { states.lastOrNull() == ImageState.Failed(ImageFailure.Read) }\n            scene.sendPointerEvent(PointerEventType.Press, Offset(150f, 90f))\n            scene.sendPointerEvent(PointerEventType.Release, Offset(150f, 90f))\n            renderUntil { states.lastOrNull() is ImageState.Ready }\n            assertEquals(1, retries)\n            assertEquals(2, attempts.get())\n            request.value = JdcrImageRequest(ImageSource.Url(\"invalid\"))\n            renderUntil { states.lastOrNull() == ImageState.Failed(ImageFailure.InvalidRequest) }\n            assertEquals(2, attempts.get())\n        } finally {\n            scene.close()\n        }\n    }\n}\n","test":true},{"path":"image-core/src/commonMain/kotlin/com/jdcr/image/ImageRequest.kt","module":"image-core","platform":"commonMain","text":"package com.jdcr.image\n\nenum class ImageCache { Default, Memory, None }\n\ndata class ImageSize(val width: Int, val height: Int)\n\nenum class ImageFailure { InvalidRequest, AccessDenied, NotFound, Network, Read, Decode }\n\nsealed interface ImageState {\n    data object Loading : ImageState\n    data class Ready(val size: ImageSize, val memoryHit: Boolean) : ImageState\n    data class Failed(val reason: ImageFailure) : ImageState\n}\n\n/** size 以像素计，默认跟随组件约束。cacheKey 应包含资源版本，不得包含凭据。 */\ndata class JdcrImageRequest(\n    val source: ImageSource,\n    val size: ImageSize? = null,\n    val cache: ImageCache = ImageCache.Default,\n    val cacheKey: String? = null,\n) {\n    fun isValid(): Boolean {\n        if (size != null && (size.width !in 1..8192 || size.height !in 1..8192)) return false\n        if (cacheKey != null && cacheKey.isBlank()) return false\n        return when (source) {\n            is ImageSource.Url -> source.isValid()\n            is ImageSource.Local -> source.location.startsWith(\"/\") ||\n                listOf(\"file:\", \"content:\", \"android.resource:\", \"jar:\").any { source.location.startsWith(it) }\n            else -> true\n        }\n    }\n\n    /** 含请求头或签名参数的内容只供当前请求使用。 */\n    fun effectiveCache(): ImageCache = when {\n        cache == ImageCache.None -> ImageCache.None\n        source is ImageSource.Url ->\n            if (source.headers.isNotEmpty() || '?' in source.url || '#' in source.url) ImageCache.None else cache\n        source is ImageSource.Local || cacheKey != null -> ImageCache.Memory\n        else -> ImageCache.None\n    }\n\n    override fun toString() = \"JdcrImageRequest(size=$size, cache=$cache)\"\n}\n\nprivate fun ImageSource.Url.isValid(): Boolean {\n    val scheme = url.substringBefore(\"://\")\n    val host = url.substringAfter(\"://\", \"\").takeWhile { it !in \"/?#\" }\n    if (scheme !in setOf(\"https\", \"http\") || host.isBlank() || '@' in host) return false\n    if (url.any { it.isWhitespace() || it.isISOControl() || it == '\\\\' }) return false\n    if (headers.isNotEmpty() && scheme != \"https\") return false\n    return headers.all { (key, value) ->\n        key.isNotEmpty() && key.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '-' } &&\n            key.lowercase() !in setOf(\"host\", \"content-length\", \"transfer-encoding\") &&\n            value.none { it.isISOControl() }\n    }\n}\n","pkg":"com.jdcr.image"},{"path":"image-core/src/commonMain/kotlin/com/jdcr/image/ImageSource.kt","module":"image-core","platform":"commonMain","text":"package com.jdcr.image\n\n/** 值中可能带有私密地址，不在默认字符串中输出。 */\nsealed class ImageSource {\n    class Url(val url: String, headers: Map\u003cString, String> = emptyMap()) : ImageSource() {\n        private val snapshot = headers.toMap()\n        val headers: Map\u003cString, String> get() = snapshot.toMap()\n\n        override fun equals(other: Any?) = other is Url && url == other.url && snapshot == other.snapshot\n        override fun hashCode() = 31 * url.hashCode() + snapshot.hashCode()\n    }\n\n    /** 绝对路径、file URI 或平台支持的本地资源 URI。 */\n    data class Local(val location: String) : ImageSource()\n\n    /** 构造时复制一次，调用端可复用原始缓冲区。 */\n    class Bytes(bytes: ByteArray) : ImageSource() {\n        private val content = bytes.copyOf()\n        fun read(): ByteArray = content.copyOf()\n    }\n\n    /** 每次未命中都重新读取，宿主负责关闭自己打开的流。 */\n    class Custom(val read: suspend () -> ByteArray) : ImageSource()\n\n    final override fun toString(): String = \"ImageSource\"\n}\n","pkg":"com.jdcr.image"},{"path":"image-core/src/commonTest/kotlin/com/jdcr/image/ImageRequestTest.kt","module":"image-core","platform":"commonTest","text":"package com.jdcr.image\n\nimport kotlin.test.*\n\nclass ImageRequestTest {\n    @Test fun privateUrlsCannotEnableCoilCache() {\n        val url = \"https://images.example/one\"\n        val headers = mutableMapOf(\"Authorization\" to \"Bearer secret\")\n        val source = ImageSource.Url(url, headers)\n        headers.clear()\n        val request = JdcrImageRequest(source, cacheKey = \"private\")\n        assertTrue(request.isValid())\n        assertEquals(\"Bearer secret\", source.headers[\"Authorization\"])\n        assertEquals(ImageCache.None, request.effectiveCache())\n        assertEquals(ImageCache.None, request.copy(source = ImageSource.Url(\"$url?sig=secret\")).effectiveCache())\n        assertFalse(request.toString().contains(\"private\"))\n        assertFalse(source.toString().contains(\"secret\"))\n    }\n\n    @Test fun rejectUnsafeInputBeforeDispatch() {\n        for (url in listOf(\"file:///secret\", \"https://\", \"https://a b/c\", \"https://a@b.com/x\")) {\n            assertFalse(JdcrImageRequest(ImageSource.Url(url)).isValid())\n        }\n        fun valid(url: String, value: String) =\n            JdcrImageRequest(ImageSource.Url(url, mapOf(\"X-Key\" to value))).isValid()\n        assertFalse(valid(\"http://example.com\", \"token\"))\n        assertFalse(valid(\"https://example.com\", \"a\\r\\nInjected: 1\"))\n        assertFalse(JdcrImageRequest(ImageSource.Local(\"https://example.com\")).isValid())\n        assertFalse(JdcrImageRequest(ImageSource.Local(\"/photo\"), ImageSize(0, 12)).isValid())\n        assertFalse(JdcrImageRequest(ImageSource.Local(\"/photo\"), cacheKey = \" \" ).isValid())\n    }\n\n    @Test fun customSourceRequiresAnExplicitCacheIdentity() {\n        val request = JdcrImageRequest(ImageSource.Custom { byteArrayOf() })\n        assertEquals(ImageCache.None, request.effectiveCache())\n        assertEquals(ImageCache.Memory, request.copy(cacheKey = \"v1\").effectiveCache())\n        assertEquals(ImageCache.None, request.copy(cache = ImageCache.None, cacheKey = \"v1\").effectiveCache())\n        assertEquals(ImageCache.Memory, request.copy(source = ImageSource.Local(\"file:///photo\")).effectiveCache())\n        val public = request.copy(source = ImageSource.Url(\"https://a.example/x\"))\n        assertEquals(ImageCache.Default, public.effectiveCache())\n        assertEquals(ImageCache.Memory, public.copy(cache = ImageCache.Memory).effectiveCache())\n    }\n\n    @Test fun byteSourceOwnsItsSnapshot() {\n        val data = byteArrayOf(9)\n        val source = ImageSource.Bytes(data)\n        data[0] = 5\n        source.read()[0] = 0\n        assertEquals(9, source.read().single().toInt())\n    }\n}\n","test":true},{"path":"image-processing/src/androidMain/kotlin/com/jdcr/image/BitmapCodec.kt","module":"image-processing","platform":"androidMain","text":"package com.jdcr.image\n\nimport android.graphics.Bitmap\nimport android.graphics.BitmapFactory\nimport android.graphics.Canvas\nimport android.graphics.Color\nimport android.graphics.Paint\nimport android.graphics.Rect\nimport java.io.ByteArrayOutputStream\n\ninternal actual fun transform(bytes: ByteArray, edit: ImageEdit): EditResult {\n    val info = BitmapFactory.Options().apply { inJustDecodeBounds = true }\n    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, info)\n    return edit.withPlan(info.outWidth, info.outHeight) { p ->\n        val options = BitmapFactory.Options().apply { inSampleSize = p.sampleSize }\n        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)\n            ?: return EditResult.Failure(EditFailure.InvalidImage)\n        try {\n            val output = Bitmap.createBitmap(p.outW, p.outH, Bitmap.Config.ARGB_8888)\n            try {\n                val canvas = Canvas(output)\n                val jpeg = edit.format == ImageFormat.Jpeg\n                if (jpeg) canvas.drawColor(Color.WHITE)\n                val crop = p.sampled(info.outWidth, info.outHeight, bitmap.width, bitmap.height)\n                val source = Rect(crop.left, crop.top, crop.left + crop.width, crop.top + crop.height)\n                canvas.drawBitmap(bitmap, source, Rect(0, 0, p.outW, p.outH), Paint(Paint.FILTER_BITMAP_FLAG))\n                val format = if (jpeg) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG\n                val buffer = ByteArrayOutputStream()\n                if (output.compress(format, edit.quality, buffer)) buffer.toByteArray() else null\n            } finally {\n                output.recycle()\n            }\n        } finally {\n            bitmap.recycle()\n        }\n    }\n}\n","pkg":"com.jdcr.image"},{"path":"image-processing/src/commonMain/kotlin/com/jdcr/image/ImageProcessing.kt","module":"image-processing","platform":"commonMain","text":"package com.jdcr.image\n\nimport kotlinx.coroutines.CancellationException\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.ensureActive\nimport kotlinx.coroutines.withContext\nimport kotlin.math.min\nimport kotlin.math.roundToInt\n\nenum class ImageFormat { Jpeg, Png }\n\ndata class ImageEdit(\n    val maxWidth: Int,\n    val maxHeight: Int,\n    val centerCrop: Boolean = false,\n    val format: ImageFormat = ImageFormat.Jpeg,\n    val quality: Int = 85,\n)\n\nclass EncodedImage internal constructor(val bytes: ByteArray, val width: Int, val height: Int)\n\nenum class EditFailure { InvalidOptions, TooLarge, InvalidImage, EncodeFailed }\n\nsealed interface EditResult {\n    class Success(val image: EncodedImage) : EditResult\n    data class Failure(val reason: EditFailure) : EditResult\n}\n\nprivate val processingDispatcher = Dispatchers.Default.limitedParallelism(2)\n\n/** 单帧处理，输出遵守尺寸上限，不放大。调用方在返回前不得改写输入。 */\nsuspend fun processImage(bytes: ByteArray, edit: ImageEdit): EditResult = withContext(processingDispatcher) {\n    when {\n        edit.maxWidth \u003c= 0 || edit.maxHeight \u003c= 0 || edit.quality !in 0..100 ->\n            EditResult.Failure(EditFailure.InvalidOptions)\n        bytes.isEmpty() -> EditResult.Failure(EditFailure.InvalidImage)\n        bytes.size > 32 * 1024 * 1024 -> EditResult.Failure(EditFailure.TooLarge)\n        else -> try {\n            transform(bytes, edit).also { ensureActive() }\n        } catch (cancel: CancellationException) {\n            throw cancel\n        } catch (_: Exception) {\n            ensureActive()\n            EditResult.Failure(EditFailure.InvalidImage)\n        }\n    }\n}\n\ninternal data class Plan(val left: Int, val top: Int, val width: Int, val height: Int, val outW: Int, val outH: Int) {\n    // 按裁剪后仍需保留的像素选择采样倍率。\n    val sampleSize: Int get() = min(width / outW, height / outH).takeHighestOneBit().coerceAtLeast(1)\n\n    fun sampled(fullW: Int, fullH: Int, actualW: Int, actualH: Int): Plan {\n        if (fullW == actualW && fullH == actualH) return this\n        val w = (width.toDouble() * actualW / fullW).roundToInt().coerceIn(1, actualW)\n        val h = (height.toDouble() * actualH / fullH).roundToInt().coerceIn(1, actualH)\n        return Plan((actualW - w) / 2, (actualH - h) / 2, w, h, outW, outH)\n    }\n}\n\ninternal inline fun ImageEdit.withPlan(w: Int, h: Int, encode: (Plan) -> ByteArray?): EditResult {\n    if (w \u003c= 0 || h \u003c= 0) return EditResult.Failure(EditFailure.InvalidImage)\n    if (w.toLong() * h > 16_000_000 || w > 16384 || h > 16384) return EditResult.Failure(EditFailure.TooLarge)\n    val ratio = maxWidth.toDouble() / maxHeight\n    val width = if (centerCrop) (h * ratio).roundToInt().coerceIn(1, w) else w\n    val height = if (centerCrop) (w / ratio).roundToInt().coerceIn(1, h) else h\n    val scale = min(maxWidth.toDouble() / width, maxHeight.toDouble() / height).coerceAtMost(1.0)\n    val outW = (width * scale).roundToInt().coerceAtLeast(1)\n    val outH = (height * scale).roundToInt().coerceAtLeast(1)\n    val result = encode(Plan((w - width) / 2, (h - height) / 2, width, height, outW, outH))\n    if (result == null || result.isEmpty()) return EditResult.Failure(EditFailure.EncodeFailed)\n    return EditResult.Success(EncodedImage(result, outW, outH))\n}\n\ninternal expect fun transform(bytes: ByteArray, edit: ImageEdit): EditResult\n","pkg":"com.jdcr.image"},{"path":"image-processing/src/commonTest/kotlin/com/jdcr/image/PlanTest.kt","module":"image-processing","platform":"commonTest","text":"package com.jdcr.image\n\nimport kotlin.test.*\n\nclass PlanTest {\n    @Test fun samplingRespectsCropAndActualDecoderSize() {\n        ImageEdit(400, 300).withPlan(4000, 3000) {\n            assertEquals(8, it.sampleSize)\n            assertEquals(Plan(0, 0, 500, 375, 400, 300), it.sampled(4000, 3000, 500, 375))\n            byteArrayOf(1)\n        }\n        ImageEdit(300, 300, centerCrop = true).withPlan(801, 4001) {\n            assertEquals(2, it.sampleSize)\n            assertEquals(Plan(0, 800, 401, 401, 300, 300), it.sampled(801, 4001, 401, 2001))\n            byteArrayOf(1)\n        }\n    }\n\n    @Test fun cropIsCenteredBeforeResize() {\n        val edit = ImageEdit(100, 100, centerCrop = true)\n        var seen: Plan? = null\n        edit.withPlan(400, 200) { seen = it; byteArrayOf(1) }\n        assertEquals(Plan(100, 0, 200, 200, 100, 100), seen)\n        edit.withPlan(20, 40) { seen = it; byteArrayOf(1) }\n        assertEquals(Plan(0, 10, 20, 20, 20, 20), seen)\n    }\n\n    @Test fun guardsRunBeforeAllocation() {\n        val edit = ImageEdit(64, 64)\n        assertEquals(EditResult.Failure(EditFailure.TooLarge), edit.withPlan(6000, 4000) { fail() })\n        assertEquals(EditResult.Failure(EditFailure.InvalidImage), edit.withPlan(0, 3) { fail() })\n        assertEquals(EditResult.Failure(EditFailure.EncodeFailed), edit.withPlan(30, 30) { null })\n    }\n\n    @Test fun thinImageNeverRoundsToZero() {\n        ImageEdit(10, 10).withPlan(15000, 1) {\n            assertEquals(10, it.outW)\n            assertEquals(1, it.outH)\n            byteArrayOf(1)\n        }\n    }\n}\n","test":true},{"path":"image-processing/src/jvmTest/kotlin/com/jdcr/image/CodecTest.kt","module":"image-processing","platform":"jvmTest","text":"package com.jdcr.image\n\nimport java.awt.image.BufferedImage\nimport java.io.ByteArrayOutputStream\nimport javax.imageio.ImageIO\nimport kotlinx.coroutines.runBlocking\nimport kotlin.test.*\n\nclass CodecTest {\n    private val png = ByteArrayOutputStream().also { out ->\n        val image = BufferedImage(80, 40, BufferedImage.TYPE_INT_ARGB)\n        for (y in 0 until 40) for (x in 20 until 60) image.setRGB(x, y, 0xff339922.toInt())\n        ImageIO.write(image, \"png\", out)\n    }.toByteArray()\n\n    @Test fun fitPreservesAlphaAndAspect() = runBlocking {\n        val edit = ImageEdit(40, 40, format = ImageFormat.Png)\n        val output = assertIs\u003cEditResult.Success>(processImage(png, edit)).image\n        val bitmap = ImageIO.read(output.bytes.inputStream())\n        assertEquals(40, bitmap.width)\n        assertEquals(20, bitmap.height)\n        assertEquals(0, bitmap.getRGB(1, 1) ushr 24)\n        assertEquals(output.height, bitmap.height)\n    }\n\n    @Test fun croppedJpegUsesCenterPixels() = runBlocking {\n        val edit = ImageEdit(24, 24, centerCrop = true, quality = 96)\n        val output = assertIs\u003cEditResult.Success>(processImage(png, edit)).image\n        val bitmap = ImageIO.read(output.bytes.inputStream())\n        assertEquals(24, output.width)\n        assertEquals(24, bitmap.height)\n        assertEquals(0xff, output.bytes.first().toInt() and 255)\n        assertTrue((bitmap.getRGB(1, 12) shr 8 and 255) in 145..160)\n    }\n\n    @Test fun fullHdThumbnailBaseline() = runBlocking {\n        val jpeg = ByteArrayOutputStream().also { stream ->\n            val image = BufferedImage(1920, 1080, BufferedImage.TYPE_INT_RGB)\n            for (y in 0 until image.height) for (x in 0 until image.width) {\n                image.setRGB(x, y, ((x and 255) shl 16) or ((y and 255) shl 8) or ((x xor y) and 255))\n            }\n            ImageIO.write(image, \"jpeg\", stream)\n        }.toByteArray()\n        val edit = ImageEdit(320, 180)\n        suspend fun thumbnail(): Long {\n            val start = System.nanoTime()\n            val result = processImage(jpeg, edit)\n            val elapsed = System.nanoTime() - start\n            val output = assertIs\u003cEditResult.Success>(result).image\n            assertEquals(320, output.width)\n            assertEquals(180, output.height)\n            return elapsed\n        }\n        repeat(4) { thumbnail() }\n        val times = List(20) { thumbnail() }.sorted()\n        println(\"JPEG 1920x1080 -> 320x180, median=${(times[9] + times[10]) / 2e6} ms, p95=${times[18] / 1e6} ms\")\n    }\n\n    @Test fun badInputIsRecoverable() = runBlocking {\n        val edit = ImageEdit(10, 10)\n        assertEquals(EditResult.Failure(EditFailure.InvalidImage), processImage(byteArrayOf(1, 2), edit))\n        assertEquals(EditResult.Failure(EditFailure.InvalidOptions), processImage(png, edit.copy(quality = 101)))\n        assertEquals(EditResult.Failure(EditFailure.InvalidOptions), processImage(png, edit.copy(maxWidth = -1)))\n    }\n}\n","test":true},{"path":"image-processing/src/skiaMain/kotlin/com/jdcr/image/SkiaCodec.kt","module":"image-processing","platform":"skiaMain","text":"package com.jdcr.image\n\nimport org.jetbrains.skia.*\nimport org.jetbrains.skia.impl.use\n\ninternal actual fun transform(bytes: ByteArray, edit: ImageEdit): EditResult {\n    val info = Data.makeFromBytes(bytes).use { data -> Codec.makeFromData(data).use { it.imageInfo } }\n    return edit.withPlan(info.width, info.height) { p ->\n        val jpeg = edit.format == ImageFormat.Jpeg\n        val format = if (jpeg) EncodedImageFormat.JPEG else EncodedImageFormat.PNG\n        Image.makeFromEncoded(bytes).use { image ->\n            Surface.makeRasterN32Premul(p.outW, p.outH).use { surface ->\n                surface.canvas.clear(if (jpeg) Color.WHITE else Color.TRANSPARENT)\n                val source = Rect.makeXYWH(p.left.toFloat(), p.top.toFloat(), p.width.toFloat(), p.height.toFloat())\n                val dst = Rect.makeWH(p.outW.toFloat(), p.outH.toFloat())\n                surface.canvas.drawImageRect(image, source, dst, SamplingMode.LINEAR, null, true)\n                surface.makeImageSnapshot().use { it.encodeToData(format, edit.quality)?.use { data -> data.bytes } }\n            }\n        }\n    }\n}\n","pkg":"com.jdcr.image"}],"entries":[{"f":0,"name":"Engine","kind":"类","access":"内部","start":653,"end":3202,"pos":23,"sig":"internal class Engine(private val context: PlatformContext, memoryBytes: Long)","doc":""},{"f":0,"name":"Engine.constructor","kind":"构造","access":"内部","start":674,"end":731,"pos":23,"sig":"constructor(private val context: PlatformContext, memoryBytes: Long)","doc":""},{"f":0,"name":"Engine.context","kind":"构造属性","access":"私有","start":675,"end":711,"pos":23,"sig":"private val context: PlatformContext","doc":""},{"f":0,"name":"Engine.client","kind":"属性","access":"私有","start":738,"end":806,"pos":24,"sig":"private val client = lazy { HttpClient { followRedirects = false } }","doc":""},{"f":0,"name":"Engine.loader","kind":"属性","access":"内部","start":811,"end":1824,"pos":25,"sig":"val loader = …","doc":""},{"f":0,"name":"Engine.request","kind":"函数","access":"内部","start":1830,"end":3092,"pos":51,"sig":"fun request(input: JdcrImageRequest, fadeMillis: Int): ImageRequest","doc":""},{"f":0,"name":"Engine.close","kind":"函数","access":"内部","start":3098,"end":3200,"pos":75,"sig":"fun close()","doc":""},{"f":0,"name":"ReadFailed","kind":"类","access":"私有","start":3204,"end":3242,"pos":81,"sig":"private class ReadFailed : Exception()","doc":""},{"f":0,"name":"classify","kind":"函数","access":"内部","start":3244,"end":3738,"pos":83,"sig":"internal fun classify(error: Throwable, source: ImageSource): ImageFailure","doc":""},{"f":1,"name":"DefaultMemory","kind":"属性","access":"私有","start":466,"end":517,"pos":15,"sig":"private const val DefaultMemory = 32L * 1024 * 1024","doc":""},{"f":1,"name":"LocalEngine","kind":"属性","access":"私有","start":518,"end":586,"pos":16,"sig":"private val LocalEngine = staticCompositionLocalOf\u003cEngine?> { null }","doc":""},{"f":1,"name":"ProvideJdcrImages","kind":"函数","access":"公开","start":588,"end":858,"pos":18,"sig":"@Composable\nfun ProvideJdcrImages(\n    memoryBytes: Long = DefaultMemory,\n    content: @Composable () -> Unit,\n)","doc":"/** 放在应用或页面根部，子项共享内存缓存和网络连接。 */"},{"f":1,"name":"rememberEngine","kind":"函数","access":"私有","start":860,"end":1154,"pos":28,"sig":"@Composable\nprivate fun rememberEngine(memoryBytes: Long): Engine","doc":""},{"f":1,"name":"JdcrImage","kind":"函数","access":"公开","start":1156,"end":3739,"pos":36,"sig":"@Composable\nfun JdcrImage(\n    request: JdcrImageRequest,\n    contentDescription: String?,\n    modifier: Modifier = Modifier,\n    contentScale: ContentScale = ContentScale.Fit,\n    placeholder: Painter? = null,\n    error: Painter? = null,\n    fadeMillis: Int = 160,\n    onState: (ImageState) -> Unit = {},\n    onRetry: () -> Unit = {},\n    failure: @Composable (ImageFailure, retry: () -> Unit) -> Unit = { _, retry ->\n        TextButton(onClick = retry) { Text(\"重新加载\") }\n    },\n)","doc":"/** 请通过 Modifier 指定展示区域。重试由组件执行，onRetry 用于通知宿主。 */"},{"f":4,"name":"ImageCache","kind":"枚举","access":"公开","start":24,"end":71,"pos":3,"sig":"enum class ImageCache","doc":""},{"f":4,"name":"ImageCache.Default","kind":"枚举值","access":"公开","start":48,"end":56,"pos":3,"sig":"Default,","doc":""},{"f":4,"name":"ImageCache.Memory","kind":"枚举值","access":"公开","start":57,"end":64,"pos":3,"sig":"Memory,","doc":""},{"f":4,"name":"ImageCache.None","kind":"枚举值","access":"公开","start":65,"end":69,"pos":3,"sig":"None","doc":""},{"f":4,"name":"ImageSize","kind":"类","access":"公开","start":73,"end":126,"pos":5,"sig":"data class ImageSize(val width: Int, val height: Int)","doc":""},{"f":4,"name":"ImageSize.constructor","kind":"构造","access":"公开","start":93,"end":126,"pos":5,"sig":"constructor(val width: Int, val height: Int)","doc":""},{"f":4,"name":"ImageSize.width","kind":"构造属性","access":"公开","start":94,"end":108,"pos":5,"sig":"val width: Int","doc":""},{"f":4,"name":"ImageSize.height","kind":"构造属性","access":"公开","start":110,"end":125,"pos":5,"sig":"val height: Int","doc":""},{"f":4,"name":"ImageFailure","kind":"枚举","access":"公开","start":128,"end":217,"pos":7,"sig":"enum class ImageFailure","doc":""},{"f":4,"name":"ImageFailure.InvalidRequest","kind":"枚举值","access":"公开","start":154,"end":169,"pos":7,"sig":"InvalidRequest,","doc":""},{"f":4,"name":"ImageFailure.AccessDenied","kind":"枚举值","access":"公开","start":170,"end":183,"pos":7,"sig":"AccessDenied,","doc":""},{"f":4,"name":"ImageFailure.NotFound","kind":"枚举值","access":"公开","start":184,"end":193,"pos":7,"sig":"NotFound,","doc":""},{"f":4,"name":"ImageFailure.Network","kind":"枚举值","access":"公开","start":194,"end":202,"pos":7,"sig":"Network,","doc":""},{"f":4,"name":"ImageFailure.Read","kind":"枚举值","access":"公开","start":203,"end":208,"pos":7,"sig":"Read,","doc":""},{"f":4,"name":"ImageFailure.Decode","kind":"枚举值","access":"公开","start":209,"end":215,"pos":7,"sig":"Decode","doc":""},{"f":4,"name":"ImageState","kind":"接口","access":"公开","start":219,"end":427,"pos":9,"sig":"sealed interface ImageState","doc":""},{"f":4,"name":"ImageState.Loading","kind":"对象","access":"公开","start":253,"end":285,"pos":10,"sig":"data object Loading : ImageState","doc":""},{"f":4,"name":"ImageState.Ready","kind":"类","access":"公开","start":290,"end":364,"pos":11,"sig":"data class Ready(val size: ImageSize, val memoryHit: Boolean) : ImageState","doc":""},{"f":4,"name":"ImageState.Ready.constructor","kind":"构造","access":"公开","start":306,"end":351,"pos":11,"sig":"constructor(val size: ImageSize, val memoryHit: Boolean)","doc":""},{"f":4,"name":"ImageState.Ready.size","kind":"构造属性","access":"公开","start":307,"end":326,"pos":11,"sig":"val size: ImageSize","doc":""},{"f":4,"name":"ImageState.Ready.memoryHit","kind":"构造属性","access":"公开","start":328,"end":350,"pos":11,"sig":"val memoryHit: Boolean","doc":""},{"f":4,"name":"ImageState.Failed","kind":"类","access":"公开","start":369,"end":425,"pos":12,"sig":"data class Failed(val reason: ImageFailure) : ImageState","doc":""},{"f":4,"name":"ImageState.Failed.constructor","kind":"构造","access":"公开","start":386,"end":412,"pos":12,"sig":"constructor(val reason: ImageFailure)","doc":""},{"f":4,"name":"ImageState.Failed.reason","kind":"构造属性","access":"公开","start":387,"end":411,"pos":12,"sig":"val reason: ImageFailure","doc":""},{"f":4,"name":"JdcrImageRequest","kind":"类","access":"公开","start":429,"end":1626,"pos":15,"sig":"data class JdcrImageRequest(\n    val source: ImageSource,\n    val size: ImageSize? = null,\n    val cache: ImageCache = ImageCache.Default,\n    val cacheKey: String? = null,\n)","doc":"/** size 以像素计，默认跟随组件约束。cacheKey 应包含资源版本，不得包含凭据。 */"},{"f":4,"name":"JdcrImageRequest.constructor","kind":"构造","access":"公开","start":507,"end":654,"pos":16,"sig":"constructor(\n    val source: ImageSource,\n    val size: ImageSize? = null,\n    val cache: ImageCache = ImageCache.Default,\n    val cacheKey: String? = null,\n)","doc":""},{"f":4,"name":"JdcrImageRequest.source","kind":"构造属性","access":"公开","start":513,"end":536,"pos":17,"sig":"val source: ImageSource","doc":""},{"f":4,"name":"JdcrImageRequest.size","kind":"构造属性","access":"公开","start":542,"end":569,"pos":18,"sig":"val size: ImageSize? = null","doc":""},{"f":4,"name":"JdcrImageRequest.cache","kind":"构造属性","access":"公开","start":575,"end":617,"pos":19,"sig":"val cache: ImageCache = ImageCache.Default","doc":""},{"f":4,"name":"JdcrImageRequest.cacheKey","kind":"构造属性","access":"公开","start":623,"end":651,"pos":20,"sig":"val cacheKey: String? = null","doc":""},{"f":4,"name":"JdcrImageRequest.isValid","kind":"函数","access":"公开","start":661,"end":1150,"pos":22,"sig":"fun isValid(): Boolean","doc":""},{"f":4,"name":"JdcrImageRequest.effectiveCache","kind":"函数","access":"公开","start":1156,"end":1548,"pos":33,"sig":"fun effectiveCache(): ImageCache","doc":"/** 含请求头或签名参数的内容只供当前请求使用。 */"},{"f":4,"name":"JdcrImageRequest.toString","kind":"函数","access":"公开","start":1554,"end":1624,"pos":42,"sig":"override fun toString()","doc":""},{"f":4,"name":"isValid","kind":"扩展函数","access":"私有","start":1628,"end":2321,"pos":45,"sig":"private fun ImageSource.Url.isValid(): Boolean","doc":""},{"f":5,"name":"ImageSource","kind":"类","access":"公开","start":24,"end":926,"pos":3,"sig":"sealed class ImageSource","doc":"/** 值中可能带有私密地址，不在默认字符串中输出。 */"},{"f":5,"name":"ImageSource.Url","kind":"类","access":"公开","start":85,"end":474,"pos":5,"sig":"class Url(val url: String, headers: Map\u003cString, String> = emptyMap()) : ImageSource()","doc":""},{"f":5,"name":"ImageSource.Url.constructor","kind":"构造","access":"公开","start":94,"end":154,"pos":5,"sig":"constructor(val url: String, headers: Map\u003cString, String> = emptyMap())","doc":""},{"f":5,"name":"ImageSource.Url.url","kind":"构造属性","access":"公开","start":95,"end":110,"pos":5,"sig":"val url: String","doc":""},{"f":5,"name":"ImageSource.Url.snapshot","kind":"属性","access":"私有","start":181,"end":219,"pos":6,"sig":"private val snapshot = headers.toMap()","doc":""},{"f":5,"name":"ImageSource.Url.headers","kind":"属性","access":"公开","start":228,"end":285,"pos":7,"sig":"val headers: Map\u003cString, String>","doc":""},{"f":5,"name":"ImageSource.Url.equals","kind":"函数","access":"公开","start":295,"end":392,"pos":9,"sig":"override fun equals(other: Any?)","doc":""},{"f":5,"name":"ImageSource.Url.hashCode","kind":"函数","access":"公开","start":401,"end":468,"pos":10,"sig":"override fun hashCode()","doc":""},{"f":5,"name":"ImageSource.Local","kind":"类","access":"公开","start":480,"end":575,"pos":13,"sig":"data class Local(val location: String) : ImageSource()","doc":"/** 绝对路径、file URI 或平台支持的本地资源 URI。 */"},{"f":5,"name":"ImageSource.Local.constructor","kind":"构造","access":"公开","start":537,"end":559,"pos":14,"sig":"constructor(val location: String)","doc":""},{"f":5,"name":"ImageSource.Local.location","kind":"构造属性","access":"公开","start":538,"end":558,"pos":14,"sig":"val location: String","doc":""},{"f":5,"name":"ImageSource.Bytes","kind":"类","access":"公开","start":581,"end":760,"pos":16,"sig":"class Bytes(bytes: ByteArray) : ImageSource()","doc":"/** 构造时复制一次，调用端可复用原始缓冲区。 */"},{"f":5,"name":"ImageSource.Bytes.constructor","kind":"构造","access":"公开","start":624,"end":642,"pos":17,"sig":"constructor(bytes: ByteArray)","doc":""},{"f":5,"name":"ImageSource.Bytes.content","kind":"属性","access":"私有","start":669,"end":705,"pos":18,"sig":"private val content = bytes.copyOf()","doc":""},{"f":5,"name":"ImageSource.Bytes.read","kind":"函数","access":"公开","start":714,"end":754,"pos":19,"sig":"fun read(): ByteArray","doc":""},{"f":5,"name":"ImageSource.Custom","kind":"类","access":"公开","start":766,"end":865,"pos":22,"sig":"class Custom(val read: suspend () -> ByteArray) : ImageSource()","doc":"/** 每次未命中都重新读取，宿主负责关闭自己打开的流。 */"},{"f":5,"name":"ImageSource.Custom.constructor","kind":"构造","access":"公开","start":814,"end":849,"pos":23,"sig":"constructor(val read: suspend () -> ByteArray)","doc":""},{"f":5,"name":"ImageSource.Custom.read","kind":"构造属性","access":"公开","start":815,"end":848,"pos":23,"sig":"val read: suspend () -> ByteArray","doc":""},{"f":5,"name":"ImageSource.toString","kind":"函数","access":"公开","start":871,"end":924,"pos":25,"sig":"final override fun toString(): String","doc":""},{"f":7,"name":"transform","kind":"函数","access":"内部","start":251,"end":1736,"pos":11,"sig":"internal actual fun transform(bytes: ByteArray, edit: ImageEdit): EditResult","doc":""},{"f":8,"name":"ImageFormat","kind":"枚举","access":"公开","start":241,"end":277,"pos":10,"sig":"enum class ImageFormat","doc":""},{"f":8,"name":"ImageFormat.Jpeg","kind":"枚举值","access":"公开","start":266,"end":271,"pos":10,"sig":"Jpeg,","doc":""},{"f":8,"name":"ImageFormat.Png","kind":"枚举值","access":"公开","start":272,"end":275,"pos":10,"sig":"Png","doc":""},{"f":8,"name":"ImageEdit","kind":"类","access":"公开","start":279,"end":461,"pos":12,"sig":"data class ImageEdit(\n    val maxWidth: Int,\n    val maxHeight: Int,\n    val centerCrop: Boolean = false,\n    val format: ImageFormat = ImageFormat.Jpeg,\n    val quality: Int = 85,\n)","doc":""},{"f":8,"name":"ImageEdit.constructor","kind":"构造","access":"公开","start":299,"end":461,"pos":12,"sig":"constructor(\n    val maxWidth: Int,\n    val maxHeight: Int,\n    val centerCrop: Boolean = false,\n    val format: ImageFormat = ImageFormat.Jpeg,\n    val quality: Int = 85,\n)","doc":""},{"f":8,"name":"ImageEdit.maxWidth","kind":"构造属性","access":"公开","start":305,"end":322,"pos":13,"sig":"val maxWidth: Int","doc":""},{"f":8,"name":"ImageEdit.maxHeight","kind":"构造属性","access":"公开","start":328,"end":346,"pos":14,"sig":"val maxHeight: Int","doc":""},{"f":8,"name":"ImageEdit.centerCrop","kind":"构造属性","access":"公开","start":352,"end":383,"pos":15,"sig":"val centerCrop: Boolean = false","doc":""},{"f":8,"name":"ImageEdit.format","kind":"构造属性","access":"公开","start":389,"end":431,"pos":16,"sig":"val format: ImageFormat = ImageFormat.Jpeg","doc":""},{"f":8,"name":"ImageEdit.quality","kind":"构造属性","access":"公开","start":437,"end":458,"pos":17,"sig":"val quality: Int = 85","doc":""},{"f":8,"name":"EncodedImage","kind":"类","access":"公开","start":463,"end":557,"pos":20,"sig":"class EncodedImage internal constructor(val bytes: ByteArray, val width: Int, val height: Int)","doc":""},{"f":8,"name":"EncodedImage.constructor","kind":"构造","access":"内部","start":482,"end":557,"pos":20,"sig":"internal constructor(val bytes: ByteArray, val width: Int, val height: Int)","doc":""},{"f":8,"name":"EncodedImage.bytes","kind":"构造属性","access":"公开","start":503,"end":523,"pos":20,"sig":"val bytes: ByteArray","doc":""},{"f":8,"name":"EncodedImage.width","kind":"构造属性","access":"公开","start":525,"end":539,"pos":20,"sig":"val width: Int","doc":""},{"f":8,"name":"EncodedImage.height","kind":"构造属性","access":"公开","start":541,"end":556,"pos":20,"sig":"val height: Int","doc":""},{"f":8,"name":"EditFailure","kind":"枚举","access":"公开","start":559,"end":638,"pos":22,"sig":"enum class EditFailure","doc":""},{"f":8,"name":"EditFailure.InvalidOptions","kind":"枚举值","access":"公开","start":584,"end":599,"pos":22,"sig":"InvalidOptions,","doc":""},{"f":8,"name":"EditFailure.TooLarge","kind":"枚举值","access":"公开","start":600,"end":609,"pos":22,"sig":"TooLarge,","doc":""},{"f":8,"name":"EditFailure.InvalidImage","kind":"枚举值","access":"公开","start":610,"end":623,"pos":22,"sig":"InvalidImage,","doc":""},{"f":8,"name":"EditFailure.EncodeFailed","kind":"枚举值","access":"公开","start":624,"end":636,"pos":22,"sig":"EncodeFailed","doc":""},{"f":8,"name":"EditResult","kind":"接口","access":"公开","start":640,"end":788,"pos":24,"sig":"sealed interface EditResult","doc":""},{"f":8,"name":"EditResult.Success","kind":"类","access":"公开","start":674,"end":725,"pos":25,"sig":"class Success(val image: EncodedImage) : EditResult","doc":""},{"f":8,"name":"EditResult.Success.constructor","kind":"构造","access":"公开","start":687,"end":712,"pos":25,"sig":"constructor(val image: EncodedImage)","doc":""},{"f":8,"name":"EditResult.Success.image","kind":"构造属性","access":"公开","start":688,"end":711,"pos":25,"sig":"val image: EncodedImage","doc":""},{"f":8,"name":"EditResult.Failure","kind":"类","access":"公开","start":730,"end":786,"pos":26,"sig":"data class Failure(val reason: EditFailure) : EditResult","doc":""},{"f":8,"name":"EditResult.Failure.constructor","kind":"构造","access":"公开","start":748,"end":773,"pos":26,"sig":"constructor(val reason: EditFailure)","doc":""},{"f":8,"name":"EditResult.Failure.reason","kind":"构造属性","access":"公开","start":749,"end":772,"pos":26,"sig":"val reason: EditFailure","doc":""},{"f":8,"name":"processingDispatcher","kind":"属性","access":"私有","start":790,"end":866,"pos":29,"sig":"private val processingDispatcher = Dispatchers.Default.limitedParallelism(2)","doc":""},{"f":8,"name":"processImage","kind":"函数","access":"公开","start":868,"end":1612,"pos":31,"sig":"suspend fun processImage(bytes: ByteArray, edit: ImageEdit): EditResult","doc":"/** 单帧处理，输出遵守尺寸上限，不放大。调用方在返回前不得改写输入。 */"},{"f":8,"name":"Plan","kind":"类","access":"内部","start":1614,"end":2258,"pos":49,"sig":"internal data class Plan(val left: Int, val top: Int, val width: Int, val height: Int, val outW: Int, val outH: Int)","doc":""},{"f":8,"name":"Plan.constructor","kind":"构造","access":"内部","start":1638,"end":1730,"pos":49,"sig":"constructor(val left: Int, val top: Int, val width: Int, val height: Int, val outW: Int, val outH: Int)","doc":""},{"f":8,"name":"Plan.left","kind":"构造属性","access":"内部","start":1639,"end":1652,"pos":49,"sig":"val left: Int","doc":""},{"f":8,"name":"Plan.top","kind":"构造属性","access":"内部","start":1654,"end":1666,"pos":49,"sig":"val top: Int","doc":""},{"f":8,"name":"Plan.width","kind":"构造属性","access":"内部","start":1668,"end":1682,"pos":49,"sig":"val width: Int","doc":""},{"f":8,"name":"Plan.height","kind":"构造属性","access":"内部","start":1684,"end":1699,"pos":49,"sig":"val height: Int","doc":""},{"f":8,"name":"Plan.outW","kind":"构造属性","access":"内部","start":1701,"end":1714,"pos":49,"sig":"val outW: Int","doc":""},{"f":8,"name":"Plan.outH","kind":"构造属性","access":"内部","start":1716,"end":1729,"pos":49,"sig":"val outH: Int","doc":""},{"f":8,"name":"Plan.sampleSize","kind":"属性","access":"内部","start":1737,"end":1860,"pos":50,"sig":"// 按裁剪后仍需保留的像素选择采样倍率。\n    val sampleSize: Int","doc":""},{"f":8,"name":"Plan.sampled","kind":"函数","access":"内部","start":1866,"end":2256,"pos":53,"sig":"fun sampled(fullW: Int, fullH: Int, actualW: Int, actualH: Int): Plan","doc":""},{"f":8,"name":"withPlan","kind":"扩展函数","access":"内部","start":2260,"end":3229,"pos":61,"sig":"internal inline fun ImageEdit.withPlan(w: Int, h: Int, encode: (Plan) -> ByteArray?): EditResult","doc":""},{"f":8,"name":"transform","kind":"函数","access":"内部","start":3231,"end":3307,"pos":75,"sig":"internal expect fun transform(bytes: ByteArray, edit: ImageEdit): EditResult","doc":""},{"f":11,"name":"transform","kind":"函数","access":"内部","start":88,"end":1107,"pos":6,"sig":"internal actual fun transform(bytes: ByteArray, edit: ImageEdit): EditResult","doc":""}]}</script>
+<script>
+const $ = s=>document.querySelector(s)
+const input=$('#q'), list=$('#results'), nav=$('nav'), dialog=$('dialog')
+function drawer(on){
+  document.body.classList.toggle('open',on)
+  $('#menu').setAttribute('aria-expanded',on)
+}
+$('#menu').onclick=()=>drawer(!document.body.classList.contains('open'))
+$('#shade').onclick=()=>drawer(false)
+document.addEventListener('keydown',e=>{
+  if(dialog.open)return
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
+    e.preventDefault()
+    drawer(true)
+    input.focus()
+    input.select()
+  }
+  if(e.key==='Escape'){
+    if(input.value){input.value='';search()}
+    else drawer(false)
+  }
+  if(e.key==='Enter'&&e.target===input)list.querySelector('a')?.click()
+})
+let heading=''
+const index=[]
+for(const el of document.querySelectorAll('article h1,article h2,article h3,article h4,article p,article li,article tr,article pre')){
+  if(el.matches('li:has(p),li:has(ul),li:has(ol),li:has(pre)'))continue
+  const text=el.textContent.trim().replace(/\s+/g,' ')
+  if(!text)continue
+  if(el.matches('h1,h2,h3,h4'))heading=text
+  el.id ||= 'line'+index.length
+  index.push({el,text,heading,lower:text.toLowerCase()})
+}
+function search(){
+  const key=input.value.trim().toLowerCase()
+  nav.hidden=!!key
+  list.hidden=!key
+  list.replaceChildren()
+  document.querySelector('.hit')?.classList.remove('hit')
+  if(!key)return
+  const matches=index.filter(row=>row.lower.includes(key))
+  const codeMatches=searchCode(key)
+  function linkCode([title,desc,href]){
+    const link=document.createElement('a')
+    link.href=href
+    if(href==='#apis')link.dataset.term=key
+    const heading=document.createElement('strong')
+    heading.textContent=title
+    link.append(heading,desc)
+    list.append(link)
+  }
+  codeMatches.slice(0,6).forEach(linkCode)
+  if(!matches.length&&codeMatches.length){codeMatches.slice(6).forEach(linkCode);return}
+  list.append(matches.length?'正文 '+matches.length+' 处':'没有找到，试试类名或更短的关键词')
+  for(const {el,text,lower,heading} of matches){
+    const i=lower.indexOf(key), link=document.createElement('a')
+    link.href='#'+el.id
+    const label=document.createElement('strong')
+    label.textContent=heading
+    const mark=document.createElement('mark')
+    mark.textContent=text.slice(i,i+key.length)
+    link.append(label,text.slice(Math.max(0,i-21),i),mark,text.slice(i+key.length,i+key.length+36))
+    link.onclick=()=>{
+      document.querySelector('.hit')?.classList.remove('hit')
+      el.classList.add('hit')
+      input.blur()
+    }
+    list.append(link)
+  }
+  codeMatches.slice(6).forEach(linkCode)
+}
+input.oninput=search
+const targets=[...nav.querySelectorAll('a.H1,a.H2')].map(a=>[a,document.getElementById(a.hash.slice(1))])
+function locate(){
+  if($("#manual").hidden)return
+  const current=targets.findLast(([,h])=>h.getBoundingClientRect().top<105)||targets[0]
+  if(current[0].classList.contains('active'))return
+  nav.querySelector('.active')?.classList.remove('active')
+  current[0].classList.add('active')
+  const box=current[0].getBoundingClientRect()
+  if(box.bottom>innerHeight||box.top<nav.getBoundingClientRect().top)nav.scrollTop+=box.top-innerHeight/2
+}
+addEventListener('scroll',locate,{passive:true})
+locate()
+document.addEventListener('click',async e=>{
+  if(e.target.closest('a'))drawer(false)
+  const copy=e.target.closest('.copy')
+  if(copy){
+    const code=copy.closest('.sample').querySelector('code')
+    try{await navigator.clipboard.writeText(code.textContent);copy.textContent='已复制'}
+    catch{
+      const range=document.createRange()
+      range.selectNodeContents(code)
+      getSelection().removeAllRanges()
+      getSelection().addRange(range)
+      copy.textContent='已选中，请手动复制'
+    }
+    setTimeout(()=>copy.textContent='复制',2000)
+  }
+  const zoom=e.target.closest('.zoom')
+  if(zoom){
+    const svg=zoom.querySelector('svg'), size=svg.viewBox.baseVal
+    const slot=dialog.querySelector('div')
+    const placeholder=svg.cloneNode(false)
+    placeholder.removeAttribute('id')
+    svg.replaceWith(placeholder)
+    slot.append(svg)
+    const style=svg.getAttribute('style')
+    svg.style.width=Math.max(Math.min(innerWidth*.85,innerHeight*.68*size.width/size.height),size.width*1.1)+'px'
+    svg.style.height='auto'
+    dialog.onclose=()=>{
+      svg.setAttribute('style',style||'')
+      placeholder.replaceWith(svg)
+    }
+    dialog.showModal()
+    slot.scrollTo(0,0)
+  }
+})
+const {files,entries}=JSON.parse($('#library').textContent)
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const platform={commonMain:'共享',main:'Android',androidMain:'Android',iosMain:'iOS',jvmMain:'JVM',nonAndroidMain:'非 Android',jvmSharedMain:'JVM 共享'}
+const label=f=>platform[f.platform]||f.platform
+const publicCount=entries.filter(e=>e.access==='公开').length
+const extra=$('#extra'), details=$('#reader'), manual=$('#manual')
+const controls=$('#filters')
+const byId=id=>document.getElementById(id)
+const apiNames=new Map()
+const fileLines=files.map(f=>f.text.split('\n'))
+const url=(i,n)=>'#file-'+i+(n?'-'+n:'')
+entries.forEach((e,i)=>{
+  const f=files[e.f]
+  const parts=e.name.split('.')
+  const receiver=e.sig.match(/([\w]+)(?:<[^>]*>)?\??\.\s*([\w]+)\s*[(<:]/)
+  e.title=e.kind.startsWith('扩展')&&receiver?receiver[1]+'.'+e.name:e.name
+  e.short=parts.at(-1)
+  e.i=i
+  e.lookup=[e.title,e.sig,e.doc,f.module,f.pkg,f.platform,label(f),e.name.replace('.Companion.','.'),e.kind,e.access].join(' ').toLowerCase()
+  for(const term of new Set([e.name,e.title,e.short,e.name.replace('.Companion.','.')])) {
+    if(!apiNames.has(term))apiNames.set(term,[])
+    apiNames.get(term).push(i)
+  }
+})
+function setupSelect(id,values){
+  for(const value of [...new Set(values)].sort())$(id).add(new Option(value,value))
+}
+setupSelect('#module',files.map(f=>f.module))
+setupSelect('#platform',files.filter(f=>!f.test).map(label))
+setupSelect('#kind',entries.map(e=>e.kind))
+$('#summary').textContent='公开声明 '+publicCount+' 条 · 实现文件 '+files.filter(f=>!f.test).length+' 份 · 测试文件 '+files.filter(f=>f.test).length+' 份'
+function lookup(key,access=''){
+  const words=key.trim().toLowerCase().replace(/\(\)$/,'').split(/\s+/)
+  const matches=entries.filter(e=>(!access||e.access===access)&&words.every(w=>e.lookup.includes(w)))
+  const score=e=>[e.title,e.short].some(n=>n.toLowerCase()===words[0])?0:e.title.toLowerCase().includes(words[0])?1:2
+  return matches.sort((a,b)=>score(a)-score(b)||a.title.localeCompare(b.title))
+}
+const badge=e=>esc([e.access,e.kind,files[e.f].module,label(files[e.f])].join(' · '))
+const entryLink=e=>`<a class="result" href="#api-${e.i}"><strong>${esc(e.title)}</strong><small>${badge(e)}</small><code>${esc(e.sig.slice(0,180))}</code></a>`
+function filter(){
+  const key=$('#term').value.trim().toLowerCase()
+  const mod=$('#module').value,plat=$('#platform').value,kind=$('#kind').value
+  const match=f=>(!mod||f.module===mod)&&(!plat||label(f)===plat)
+  const source=location.hash==='#sources'
+  $('#visibility').hidden=$('#kind').hidden=source
+  $('#platform').hidden=source
+  const items=source ? files.flatMap((f,i)=> (!mod||f.module===mod)&&f.path.toLowerCase().includes(key)?
+    [`<a class="result" href="#file-${i}"><strong>${esc(f.path.split('/').at(-1))}</strong><small>${f.test?'测试':'实现'} · ${esc(f.module)} · ${esc(label(f))}</small></a>`]:[])
+    :lookup(key,$('#visibility').value).filter(e=>match(files[e.f])&&(!kind||e.kind===kind)).map(entryLink)
+  const results=$('#cards')
+  results.replaceChildren()
+  let n=0
+  const more=$('#more')
+  function show(){
+    results.insertAdjacentHTML('beforeend',items.slice(n,n+40).join(''))
+    n+=40
+    more.hidden=n>=items.length
+  }
+  $('#total').textContent=items.length?'匹配 '+items.length+' 项':'没有匹配内容，试试清空筛选或切换可见性。'
+  more.onclick=show
+  show()
+}
+controls.oninput=filter
+controls.onreset=()=>setTimeout(filter)
+function context(e){
+  const terms=[e.title,e.short,e.name.split('.')[0]].filter(t=>t.length>2)
+  const related=new Map()
+  for(const row of index){
+    const rank=terms.findIndex(t=>row.text.includes(t))
+    if(rank<0||row.el.closest('pre'))continue
+    const key=row.heading
+    const weight=rank+(row.text.startsWith('相关接口')?-4:0)
+    if(!related.has(key)||related.get(key).weight>weight)related.set(key,{row,weight})
+  }
+  const prose=[...related.values()].sort((a,b)=>a.weight-b.weight).slice(0,6)
+    .map(({row})=>`<a href="#${row.el.id}">${esc(row.heading)}</a>`)
+  const tests=[]
+  for(const [i,src] of files.entries()){
+    if(!src.test)continue
+    const line=fileLines[i].findIndex(line=>!line.startsWith('import ')&&line.split(/[^\p{L}\p{N}_]+/u).includes(e.short))
+    if(line>=0)tests.push(`<a href="${url(i,line+1)}">${esc(src.path.split('/').at(-1))} · ${line+1}</a>`)
+  }
+  return (prose.length?'<h3>相关讲解</h3><div class="refs">'+prose.join('')+'</div>':'')+
+    (tests.length?'<h3>测试中的同名引用</h3><div class="refs">'+tests.join('')+'</div>':'')
+}
+function entry(e){
+  const f=files[e.f]
+  const sample=s=>`<div class="sample"><div class="toolbar">${esc(f.path.split('/').at(-1))}<button class="copy">复制</button></div><pre><code>${esc(s)}</code></pre></div>`
+  const siblings=entries.filter(x=>x!==e&&x.title===e.title)
+  const members=entries.filter(x=>x.f===e.f&&x.name.slice(0,x.name.lastIndexOf('.'))===e.name&&x.name.includes('.')&&x.access!=='私有')
+  const declaration=f.text.slice(e.start,e.end)
+  return `<p>${badge(e)}</p><h1>${esc(e.title)}</h1><small>${esc(f.pkg)} · ${esc(f.platform)} · 第 ${e.pos} 行</small>
+  ${sample(e.sig)}${e.doc?'<p class="kdoc">'+esc(e.doc.replace(/^\/\*\*|\*\/$/g,'').replace(/^\s*\* ?/gm,'').trim())+'</p>':''}
+  <div class="refs"><a href="${url(e.f,e.pos)}">定位到完整源码 ↗</a><a href="#d1h3">注意事项</a><a href="#d0h12">异常排查</a></div>
+  ${context(e)}
+  ${declaration.trim()!==e.sig?'<details><summary>展开原始声明与实现</summary>'+sample(declaration)+'</details>':''}
+  ${siblings.length?'<h3>同名声明与重载</h3>'+siblings.map(entryLink).join(''):''}
+  ${members.length?'<h3>成员</h3>'+members.map(entryLink).join(''):''}`
+}
+function sourcePage(i,line){
+  const f=files[i]
+  const owner=entries.filter(e=>e.f===i&&e.pos<=line&&e.pos+f.text.slice(e.start,e.end).split('\n').length>line).at(-1)
+  const lines=fileLines[i].map((text,j)=>`<span class="srcLine${line===j+1?' selected':''}" id="L${j+1}"><a href="${url(i,j+1)}">${j+1}</a>${esc(text)}</span>`)
+  return `<h1>${esc(f.path.split('/').at(-1))}</h1><small>${esc(f.path)}</small>
+    <div class="refs"><a href="#sources">全部文件</a><a href="#d0h13">实现问答</a><a href="#d0h12">异常排查</a></div>
+    ${f.test?'':'<details><summary>文件内声明</summary>'+entries.filter(e=>e.f===i).map(entryLink).join('')+'</details>'}
+    ${owner?`<div class="refs"><a href="#api-${owner.i}">查看 ${esc(owner.title)} 的签名与相关讲解</a></div>`:''}
+    <pre class="source">${lines.join('')}</pre>`
+}
+function route(){
+  const hash=location.hash.slice(1)
+  const match=hash.match(/^(api|file)-(\d+)(?:-(\d+))?$/)
+  const browse=['apis','sources'].includes(hash)
+  const special=!!match||browse
+  manual.hidden=special
+  extra.hidden=!special
+  controls.hidden=!browse
+  if(!special){
+    details.replaceChildren()
+    if(hash&&byId(hash))byId(hash).scrollIntoView()
+    locate()
+    return
+  }
+  nav.querySelector('.active')?.classList.remove('active')
+  if(browse){
+    details.replaceChildren()
+    if(controls.dataset.view!==hash){
+      controls.reset()
+      controls.dataset.view=hash
+    }
+    $('#browseTitle').textContent=hash==='apis'?'接口索引':'源码与测试'
+    $('#term').placeholder=hash==='apis'?'搜类名、方法、参数或类型':'搜文件名或路径'
+    filter()
+  } else {
+    const i=Number(match[2])
+    details.innerHTML=match[1]==='api'&&entries[i]?entry(entries[i]):match[1]==='file'&&files[i]?sourcePage(i,Number(match[3])):'找不到此项'
+  }
+  if(match?.[3]&&byId('L'+match[3]))byId('L'+match[3]).scrollIntoView({block:'center'})
+  else window.scrollTo(0,0)
+}
+function searchCode(key){
+  const found=lookup(key)
+  const links=[]
+  for(const e of found.slice(0,24))links.push([e.title,badge(e),'#api-'+e.i])
+  if(found.length>24)links.push(['在索引筛选全部 '+found.length+' 项',key,'#apis'])
+  for(const [i,f] of files.entries()){
+    if(!f.text.toLowerCase().includes(key)&&!f.path.toLowerCase().includes(key))continue
+    const line=fileLines[i].findIndex(s=>s.toLowerCase().includes(key))
+    links.push([f.path.split('/').at(-1),(f.test?'测试':'源码')+' · '+label(f)+(line<0?'':' · '+(line+1)+' 行'),url(i,line+1)])
+  }
+  return links
+}
+for(const code of document.querySelectorAll('article :not(pre)>code')){
+  if(code.closest('a'))continue
+  const name=code.textContent.trim().replace(/\(\)$/,'')
+  const ids=apiNames.get(name)?.filter(i=>entries[i].access==='公开')
+  if(!ids?.length||name.length<3)continue
+  const a=document.createElement('a')
+  a.href=ids.length===1?'#api-'+ids[0]:'#apis'
+  if(ids.length>1)a.dataset.term=name
+  a.title='查接口 · '+name
+  code.replaceWith(a)
+  a.append(code)
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href="#apis"]')
+  if(a?.dataset.term)setTimeout(()=>{controls.reset();$('#term').value=a.dataset.term;$('#visibility').value='';filter()},15)
+})
+window.addEventListener('hashchange',route)
+route()
+
+</script>
+</body>
+</html>
