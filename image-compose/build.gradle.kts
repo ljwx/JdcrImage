@@ -15,7 +15,6 @@ kotlin {
     sourceSets.commonMain.dependencies {
         api(project(":image-core"))
         api(libs.compose.foundation)
-        implementation(libs.compose.material3)
         implementation(libs.coil.compose)
         implementation(libs.coil.network)
         implementation(libs.ktor.core)

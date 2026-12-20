@@ -1,13 +1,22 @@
 package com.jdcr.image
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.decode.DataSource
@@ -33,6 +42,11 @@ private fun rememberEngine(memoryBytes: Long): Engine {
     return engine
 }
 
+internal fun retryLabel(locale: Locale): String = when (locale.language) {
+    "zh" -> "重新加载"
+    else -> "Retry"
+}
+
 /** 请通过 Modifier 指定展示区域。重试由组件执行，onRetry 用于通知宿主。 */
 @Composable
 fun JdcrImage(
@@ -46,7 +60,15 @@ fun JdcrImage(
     onState: (ImageState) -> Unit = {},
     onRetry: () -> Unit = {},
     failure: @Composable (ImageFailure, retry: () -> Unit) -> Unit = { _, retry ->
-        TextButton(onClick = retry) { Text("重新加载") }
+        Box(
+            Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                .background(Color.Black.copy(alpha = 0.8f), RoundedCornerShape(8.dp))
+                .clickable(role = Role.Button, onClick = retry)
+                .padding(8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(retryLabel(Locale.current), style = TextStyle(color = Color.White))
+        }
     },
 ) {
     val engine = LocalEngine.current ?: rememberEngine(DefaultMemory)

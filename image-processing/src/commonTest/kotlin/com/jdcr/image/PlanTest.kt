@@ -25,6 +25,16 @@ class PlanTest {
         assertEquals(Plan(0, 10, 20, 20, 20, 20), seen)
     }
 
+    @Test fun roundedCropDoesNotChangeOutputOrUpscaleSmallSources() {
+        fun plan(w: Int, h: Int, maxW: Int, maxH: Int): Plan {
+            ImageEdit(maxW, maxH, centerCrop = true).withPlan(w, h) { return it }
+            fail("无效尺寸")
+        }
+        assertEquals(Plan(1156, 0, 1688, 3000, 1080, 1920), plan(4000, 3000, 1080, 1920))
+        assertEquals(Plan(0, 1156, 3000, 1688, 1920, 1080), plan(3000, 4000, 1920, 1080))
+        assertEquals(Plan(550, 0, 900, 1600, 900, 1600), plan(2000, 1600, 1080, 1920))
+    }
+
     @Test fun guardsRunBeforeAllocation() {
         val edit = ImageEdit(64, 64)
         assertEquals(EditResult.Failure(EditFailure.TooLarge), edit.withPlan(6000, 4000) { fail() })

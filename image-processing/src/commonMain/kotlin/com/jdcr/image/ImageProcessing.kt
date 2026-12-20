@@ -9,6 +9,7 @@ import kotlin.math.roundToInt
 
 enum class ImageFormat { Jpeg, Png }
 
+/** 中心裁剪且原图两边足够时输出指定尺寸，原图不足时只裁剪，不放大。 */
 data class ImageEdit(
     val maxWidth: Int,
     val maxHeight: Int,
@@ -64,9 +65,17 @@ internal inline fun ImageEdit.withPlan(w: Int, h: Int, encode: (Plan) -> ByteArr
     val ratio = maxWidth.toDouble() / maxHeight
     val width = if (centerCrop) (h * ratio).roundToInt().coerceIn(1, w) else w
     val height = if (centerCrop) (w / ratio).roundToInt().coerceIn(1, h) else h
-    val scale = min(maxWidth.toDouble() / width, maxHeight.toDouble() / height).coerceAtMost(1.0)
-    val outW = (width * scale).roundToInt().coerceAtLeast(1)
-    val outH = (height * scale).roundToInt().coerceAtLeast(1)
+    val outW: Int
+    val outH: Int
+    if (centerCrop) {
+        // 裁剪框已经按目标比例取整，用取整后的比例再缩放会让成品少一行或一列。
+        outW = min(width, maxWidth)
+        outH = min(height, maxHeight)
+    } else {
+        val scale = min(maxWidth.toDouble() / w, maxHeight.toDouble() / h).coerceAtMost(1.0)
+        outW = (w * scale).roundToInt().coerceAtLeast(1)
+        outH = (h * scale).roundToInt().coerceAtLeast(1)
+    }
     val result = encode(Plan((w - width) / 2, (h - height) / 2, width, height, outW, outH))
     if (result == null || result.isEmpty()) return EditResult.Failure(EditFailure.EncodeFailed)
     return EditResult.Success(EncodedImage(result, outW, outH))

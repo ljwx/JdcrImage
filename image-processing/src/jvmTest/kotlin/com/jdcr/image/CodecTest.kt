@@ -33,6 +33,19 @@ class CodecTest {
         assertTrue((bitmap.getRGB(1, 12) shr 8 and 255) in 145..160)
     }
 
+    @Test fun portraitJpegHasRequestedPixelDimensions() = runBlocking {
+        val jpeg = ByteArrayOutputStream().also {
+            ImageIO.write(BufferedImage(4000, 3000, BufferedImage.TYPE_INT_RGB), "jpeg", it)
+        }.toByteArray()
+        val edit = ImageEdit(1080, 1920, centerCrop = true)
+        val output = assertIs<EditResult.Success>(processImage(jpeg, edit)).image
+        val bitmap = ImageIO.read(output.bytes.inputStream())
+        assertEquals(1080, bitmap.width)
+        assertEquals(1920, bitmap.height)
+        assertEquals(bitmap.width, output.width)
+        assertEquals(bitmap.height, output.height)
+    }
+
     @Test fun fullHdThumbnailBaseline() = runBlocking {
         val jpeg = ByteArrayOutputStream().also { stream ->
             val image = BufferedImage(1920, 1080, BufferedImage.TYPE_INT_RGB)

@@ -1,18 +1,24 @@
 package com.jdcr.image
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.text.intl.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.*
 
 @OptIn(ExperimentalComposeUiApi::class)
 class SceneTest {
+    @Test fun retryLabelSupportsChineseAndFallback() {
+        assertEquals("重新加载", retryLabel(Locale("zh-CN")))
+        assertEquals("Retry", retryLabel(Locale("en-US")))
+        assertEquals("Retry", retryLabel(Locale("fr-FR")))
+    }
+
     @Test fun changingDescriptionDoesNotReloadImage() {
         val reads = AtomicInteger()
         val data = samplePng()
@@ -73,11 +79,9 @@ class SceneTest {
         val states = mutableListOf<ImageState>()
         var retries = 0
         val scene = ImageComposeScene(300, 180) {
-            MaterialTheme {
-                ProvideJdcrImages {
-                    JdcrImage(request.value, "sample", Modifier.fillMaxSize(),
-                        fadeMillis = 0, onState = { states.add(it) }, onRetry = { retries++ })
-                }
+            ProvideJdcrImages {
+                JdcrImage(request.value, "sample", Modifier.fillMaxSize(),
+                    fadeMillis = 0, onState = { states.add(it) }, onRetry = { retries++ })
             }
         }
         try {
